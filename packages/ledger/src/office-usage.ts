@@ -1,0 +1,304 @@
+// Token usage, the owner's plan and its window, and the owner's name and welcome.
+import { and, eq, sum } from 'drizzle-orm';
+import { db, sql as pg } from './db.ts';
+import { fixedError } from './errors.ts';
+import { type Db } from './threads.ts';
+import { asks, owner, planLimits, usage, type UsageKind } from './schema.ts';
+import { zone } from './time.ts';
+
+// Usage and the plan
+
+/**
+ * Token counts per model, in the shape of Claude Code's result: one run's, or
+ * the whole session's so far on a tool that reports a running total.
+ */
+export type ModelUsage = Record<
+  string,
+  {
+    inputTokens?: number;
+    outputTokens?: number;
+    cacheReadInputTokens?: number;
+    cacheCreationInputTokens?: number;
+    costUSD?: number;
+  }
+>;
+
+/** One model's counts, as a usage row keeps them. */
+export type UsageCounts = {
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  costUsd: number;
+};
+const TOKENS = ['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens'] as const;
+
+const countsOf = (u: ModelUsage[string]): UsageCounts => ({
+  inputTokens: u.inputTokens ?? 0,
+  outputTokens: u.outputTokens ?? 0,
+  cacheReadTokens: u.cacheReadInputTokens ?? 0,
+  cacheWriteTokens: u.cacheCreationInputTokens ?? 0,
+  costUsd: u.costUSD ?? 0
+});
+
+/**
+ * A run's own share of a session's running total: the total less what the
+ * session's earlier runs already counted. A total below what was counted means
+ * the tool began counting again, so the whole total is the run's own.
+ */
+export function runShare(total: UsageCounts, counted: UsageCounts | undefined): UsageCounts {
+  if (!counted || TOKENS.some((k) => total[k] < counted[k])) return total;
+  return {
+    inputTokens: total.inputTokens - counted.inputTokens,
+    outputTokens: total.outputTokens - counted.outputTokens,
+    cacheReadTokens: total.cacheReadTokens - counted.cacheReadTokens,
+    cacheWriteTokens: total.cacheWriteTokens - counted.cacheWriteTokens,
+    costUsd: Math.max(0, total.costUsd - counted.costUsd)
+  };
+}
+
+/** Each session's latest recording, so the next one reads the session after it is written. */
+const recording = new Map<string, Promise<number>>();
+
+/**
+ * Keep one run's tokens. `staffId` is null for a run as the office itself.
+ * `session` names the session when the tool reports a running total for it,
+ * as Claude Code and Codex do once a session is resumed. Each row then holds
+ * the run's own share (`runShare`), so no earlier run counts twice.
+ * Resolves to the tokens the run read, its input in every form, which a
+ * chat weighs to know when its session has grown too long (chat-run.ts).
+ * `label` says what the run was for, for the Odd's list of recent runs.
+ */
+export function recordUsage(
+  staffId: string | null,
+  kind: UsageKind,
+  byModel: ModelUsage,
+  session?: string,
+  label?: string
+): Promise<number> {
+  if (!session) return keepUsage(staffId, kind, byModel, undefined, label);
+  const next = (recording.get(session) ?? Promise.resolve())
+    .catch(() => {})
+    .then(() => keepUsage(staffId, kind, byModel, session, label));
+  recording.set(session, next);
+  const done = () => {
+    if (recording.get(session) === next) recording.delete(session);
+  };
+  next.then(done, done);
+  return next;
+}
+
+async function keepUsage(
+  staffId: string | null,
+  kind: UsageKind,
+  byModel: ModelUsage,
+  session?: string,
+  label?: string
+): Promise<number> {
+  const counted = new Map<string, UsageCounts>();
+  if (session)
+    for (const { model, ...c } of await db
+      .select({
+        model: usage.model,
+        inputTokens: sum(usage.inputTokens).mapWith(Number),
+        outputTokens: sum(usage.outputTokens).mapWith(Number),
+        cacheReadTokens: sum(usage.cacheReadTokens).mapWith(Number),
+        cacheWriteTokens: sum(usage.cacheWriteTokens).mapWith(Number),
+        costUsd: sum(usage.costUsd).mapWith(Number)
+      })
+      .from(usage)
+      .where(eq(usage.session, session))
+      .groupBy(usage.model))
+      counted.set(model, c);
+  const rows = Object.entries(byModel).flatMap(([model, u]) => {
+    const own = runShare(countsOf(u), counted.get(model));
+    // A model only an earlier run of the session used adds nothing now.
+    if (counted.has(model) && TOKENS.every((k) => own[k] === 0)) return [];
+    return [{ staffId, kind, model, session: session ?? null, label: label ?? null, ...own }];
+  });
+  if (rows.length) await db.insert(usage).values(rows);
+  return rows.reduce((n, r) => n + r.inputTokens + r.cacheReadTokens + r.cacheWriteTokens, 0);
+}
+
+/** The plan's one row in plan_limits: the owner's Claude plan, whose windows each run reports. */
+export const PLAN_ROW = 'claude';
+/** The plan's 5-hour window: one that resets at a time began this long before it. */
+export const WINDOW_MS = 5 * 3_600_000;
+
+/**
+ * When the window that resets at `resets` began. A window ask raised after
+ * it is this window's ask. The loader (`windowNow` in work/load.ts) tests that
+ * in SQL and the office clock (`windowAsksDue`) in code, both against this.
+ */
+export const windowBegan = (resets: Date): Date => new Date(resets.getTime() - WINDOW_MS);
+
+export type PlanWindows = {
+  fiveHour: number;
+  fiveHourResetsAt: Date | null;
+  sevenDay: number;
+  sevenDayResetsAt: Date | null;
+};
+
+/** A run reports only the windows it has news of, often one: keep the other as it was. */
+export async function setPlanLimits(w: Partial<PlanWindows>): Promise<void> {
+  await db
+    .insert(planLimits)
+    .values({ id: PLAN_ROW, fiveHour: 0, sevenDay: 0, ...w, updatedAt: new Date() })
+    .onConflictDoUpdate({ target: planLimits.id, set: { ...w, updatedAt: new Date() } });
+}
+
+/** Why the office takes a window ask nobody answered off the desk at its window's reset. */
+export const WINDOW_ASK_LAPSED = 'The window reset before an answer.';
+
+/**
+ * Each open window ask, and when its window resets, for the office clock to
+ * take it off the desk then: the ask is about that window, so it leaves when
+ * the window does, whatever work it still holds. This window's ask (raised
+ * after `windowBegan`) is due at the reset; one from an older window is due
+ * already; with no reset reported, a window lasts `WINDOW_MS` at most.
+ */
+export async function windowAsksDue(): Promise<{ id: number; at: Date }[]> {
+  const [row] = await db.select().from(planLimits).where(eq(planLimits.id, PLAN_ROW));
+  const resets = row?.fiveHourResetsAt ?? null;
+  const open = await db
+    .select({ id: asks.id, createdAt: asks.createdAt })
+    .from(asks)
+    .where(and(eq(asks.kind, 'window'), eq(asks.status, 'open')));
+  return open.map(({ id, createdAt }) => {
+    if (!resets) return { id, at: new Date(createdAt.getTime() + WINDOW_MS) };
+    return { id, at: createdAt > windowBegan(resets) ? resets : createdAt };
+  });
+}
+
+/** What the staff call the owner. "the owner" until the install sets a name. */
+export async function ownerName(q: Db = db): Promise<string> {
+  const [row] = await q.select().from(owner).where(eq(owner.id, 'owner'));
+  return row?.name.trim() || 'the owner';
+}
+
+/** Whether the owner has been through the office's welcome. */
+export async function welcomed(): Promise<boolean> {
+  const [row] = await db.select({ at: owner.welcomedAt }).from(owner).where(eq(owner.id, 'owner'));
+  return !!row?.at;
+}
+
+/** The owner finished the welcome, under the name they gave. */
+export async function finishWelcome(name: string): Promise<void> {
+  await setOwnerName(name);
+  await db.update(owner).set({ welcomedAt: new Date() }).where(eq(owner.id, 'owner'));
+}
+
+/** Set the owner's name. */
+export async function setOwnerName(name: string): Promise<void> {
+  const n = name.trim().slice(0, 30);
+  if (!n) throw fixedError('Say a name');
+  await db
+    .insert(owner)
+    .values({ id: 'owner', name: n, updatedAt: new Date() })
+    .onConflictDoUpdate({ target: owner.id, set: { name: n, updatedAt: new Date() } });
+}
+
+/** The plan windows as last reported. A window past its reset reads as unused. */
+export async function plan() {
+  const [row] = await db.select().from(planLimits).where(eq(planLimits.id, PLAN_ROW));
+  if (!row) return null;
+  const now = new Date();
+  const fresh = (used: number, resetsAt: Date | null) => (resetsAt && resetsAt <= now ? 0 : used);
+  return {
+    fiveHour: fresh(row.fiveHour, row.fiveHourResetsAt),
+    fiveHourResetsAt: row.fiveHourResetsAt,
+    sevenDay: fresh(row.sevenDay, row.sevenDayResetsAt),
+    sevenDayResetsAt: row.sevenDayResetsAt,
+    updatedAt: row.updatedAt
+  };
+}
+
+export type UsageTotals = { tokens: number; output: number; costUsd: number; runs: number };
+/** `at` is the bucket's start, in epoch milliseconds. */
+export type UsageBucket = { at: number; tokens: number; output: number };
+
+/** A staffer's tokens over the last day, week and month: totals and bars. */
+export async function usageFor(staffId: string) {
+  const totals = async (interval: string): Promise<UsageTotals> => {
+    const [r] = await pg`
+      select coalesce(sum(tokens), 0)::float8 as tokens,
+             coalesce(sum(output_tokens), 0)::float8 as output,
+             coalesce(sum(cost_usd), 0)::float8 as "costUsd",
+             count(distinct created_at)::int as runs
+      from usage
+      where staff_id = ${staffId} and created_at > now() - ${interval}::interval`;
+    return r as unknown as UsageTotals;
+  };
+  const tz = zone();
+  // Buckets line up on the office's hours and days, so a bar reads as "Tuesday".
+  const buckets = async (step: string, count: number, unit: 'hour' | 'day') =>
+    (await pg`
+      with b as (
+        select generate_series(
+          date_trunc(${unit}, now() at time zone ${tz}) - (${count - 1} * ${step}::interval),
+          date_trunc(${unit}, now() at time zone ${tz}),
+          ${step}::interval
+        ) as start
+      )
+      select (extract(epoch from b.start at time zone ${tz}) * 1000)::float8 as at,
+             coalesce(sum(u.tokens), 0)::float8 as tokens,
+             coalesce(sum(u.output_tokens), 0)::float8 as output
+      from b
+      left join usage u
+        on u.staff_id = ${staffId}
+       and u.created_at at time zone ${tz} >= b.start
+       and u.created_at at time zone ${tz} < b.start + ${step}::interval
+      group by b.start
+      order by b.start`) as unknown as UsageBucket[];
+  const [d1, d7, d30, h24, w7, m30] = await Promise.all([
+    totals('24 hours'),
+    totals('7 days'),
+    totals('30 days'),
+    buckets('1 hour', 24, 'hour'),
+    buckets('6 hours', 28, 'hour'),
+    buckets('1 day', 30, 'day')
+  ]);
+  return { totals: { d1, d7, d30 }, series: { d1: h24, d7: w7, d30: m30 } };
+}
+
+/** One run's tokens: its rows, one per model, share the moment they were kept. */
+export type RunUsage = { at: string; kind: UsageKind; label: string | null; tokens: number };
+
+/** A staffer's latest runs, newest first, each with its tokens. */
+export async function recentRuns(staffId: string, limit = 20): Promise<RunUsage[]> {
+  return (await pg`
+    select created_at as at, kind, label, sum(tokens)::float8 as tokens
+    from usage
+    where staff_id = ${staffId}
+    group by created_at, kind, label
+    order by created_at desc
+    limit ${limit}`) as unknown as RunUsage[];
+}
+
+/**
+ * One Odd's share of the office's tokens. `staffId` and `name` are null for
+ * the office's own runs, like drawing a look. An Odd that left keeps its name.
+ */
+export type OddUsage = {
+  staffId: string | null;
+  name: string | null;
+  tokens: number;
+  runs: number;
+};
+
+/** Every Odd's tokens over the last day and week, most first, so the owner sees who uses the plan most. */
+export async function officeUsage(): Promise<Record<'d1' | 'd7', OddUsage[]>> {
+  const ranked = async (interval: string) =>
+    (await pg`
+      select u.staff_id as "staffId",
+             s.name,
+             sum(u.tokens)::float8 as tokens,
+             count(distinct u.created_at)::int as runs
+      from usage u
+      left join staff s on s.id = u.staff_id
+      where u.created_at > now() - ${interval}::interval
+      group by u.staff_id, s.name
+      order by tokens desc`) as unknown as OddUsage[];
+  const [d1, d7] = await Promise.all([ranked('24 hours'), ranked('7 days')]);
+  return { d1, d7 };
+}

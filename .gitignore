@@ -1,0 +1,14 @@
+node_modules/
+.turbo/
+.svelte-kit/
+build/
+dist/
+out/
+.wrangler/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# The private-words list and local-only files. Never tracked.
+data/

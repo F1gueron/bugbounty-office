@@ -1,0 +1,164 @@
+// The app's updates, from the office's side. The shell (apps/desktop) finds a
+// new version, downloads and checks it, then tells this server
+// (`POST /api/update`) and asks every 30 seconds whether to install it. This
+// file decides, and never without the owner: now when they press Install now,
+// at the start of their window when they press Install tonight, and not at
+// all while they have said nothing or pressed Wait. Either way only once the
+// Odds are held and no run is active. When the rules are in
+// `@oddboro/ledger/update-window`. The owner's switch for the checks the shell
+// makes on its own is `OFFICE_UPDATE_CHECKS` in `.env`, which the shell reads.
+import {
+  holding,
+  markDown,
+  markUp,
+  nextWindowStart,
+  setInstallAt,
+  setReadyUpdate,
+  setUpdateWindow,
+  timeToInstall,
+  updateRow,
+  chatUpdateStatus,
+  type UpdateRow
+} from '@oddboro/ledger';
+import { writeEnv } from '@oddboro/ledger/env';
+import { fixedError } from '@oddboro/ledger/errors';
+import { currentDesign } from './design-job.ts';
+import { emit } from './events.ts';
+import { runsActive } from './staff.ts';
+
+/** The app's version, which the shell passes. Unset in development. */
+export const VERSION = process.env.ODDBORO_VERSION ?? '';
+/** True when a shell that installs updates started this server: a release build of the app. */
+export const MANAGED = process.env.ODDBORO_UPDATES === '1';
+
+/** The last check the shell reported, kept only while this server runs. */
+export type Checked = { at: string; result: 'none' | 'ready' | 'failed'; problem?: string };
+
+const g = globalThis as unknown as {
+  appUpdate?: { row?: UpdateRow; checked?: Checked; asked?: string; waited?: string };
+};
+const state = (g.appUpdate ??= {});
+
+/** Once, as the server starts: forget whatever was ready, and note a return from an update. */
+export async function loadUpdate(): Promise<void> {
+  state.row = await markUp();
+}
+
+/** The row as this server last wrote it. Only this server writes it. */
+const row = () => state.row;
+
+/** True from 15 minutes before a ready update installs. The job clock and follow-ups start nothing new. */
+export function held(now = new Date()): boolean {
+  return holding(row()?.installAt, now);
+}
+
+/** When a ready update installs, if one is ready. */
+export function installsAt(): Date | undefined {
+  return row()?.installAt ?? undefined;
+}
+
+/** When the app last went down for an update and came back, for a poke's grace. */
+export function downtime(): { from: Date | null; to: Date | null } {
+  return { from: row()?.downAt ?? null, to: row()?.upAt ?? null };
+}
+
+/** The shell has a version ready. It waits for the owner, unless they already said when for this one. */
+export async function ready(version: string, notes: string): Promise<void> {
+  const r = row() ?? (await updateRow());
+  const installAt = r.readyVersion === version ? r.installAt : null;
+  state.checked = { at: new Date().toISOString(), result: 'ready' };
+  state.asked = undefined;
+  state.row = await setReadyUpdate(version, notes, installAt);
+}
+
+/** The shell checked and found nothing new, or could not check. */
+export function checked(problem?: string): void {
+  state.checked = {
+    at: new Date().toISOString(),
+    result: problem ? 'failed' : 'none',
+    ...(problem ? { problem: problem.slice(0, 300) } : {})
+  };
+  state.asked = undefined;
+  emit({ type: 'change', table: 'app_update' });
+}
+
+/**
+ * The owner pressed Install now, Install tonight or Wait. Wait takes back a
+ * time they gave, and hides the floor's notice until the app next opens.
+ */
+export async function installWhen(when: 'now' | 'tonight' | 'wait'): Promise<void> {
+  const r = row() ?? (await updateRow());
+  if (!r.readyVersion) throw fixedError('No update is ready');
+  const now = new Date();
+  state.waited = when === 'wait' ? r.readyVersion : undefined;
+  state.row = await setInstallAt(
+    when === 'wait' ? null : when === 'now' ? now : nextWindowStart(now, r.windowStart, r.windowEnd)
+  );
+}
+
+/** True unless the owner turned off the checks the shell makes on its own. */
+export const checksOn = (): boolean => process.env.OFFICE_UPDATE_CHECKS !== 'off';
+
+/** The owner's switch. The shell reads it before each check it makes on its own. */
+export function setChecks(on: boolean): void {
+  if (!MANAGED) throw fixedError('Only the desktop app checks for updates');
+  const value = on ? 'on' : 'off';
+  writeEnv({ OFFICE_UPDATE_CHECKS: value });
+  process.env.OFFICE_UPDATE_CHECKS = value;
+  emit({ type: 'change', table: 'app_update' });
+}
+
+/** The owner's window. A ready update the owner set for tonight moves with it. */
+export async function setWindow(start: string, end: string): Promise<void> {
+  state.row = await setUpdateWindow(start, end);
+  const r = state.row;
+  const now = new Date();
+  if (r.readyVersion && r.installAt && r.installAt > now)
+    state.row = await setInstallAt(nextWindowStart(now, start, end));
+}
+
+/** Ask the shell to check now. It reads this line from the server's stdout. */
+export function askShellToCheck(): void {
+  if (!MANAGED) throw fixedError('Only the desktop app checks for updates');
+  state.asked = new Date().toISOString();
+  process.stdout.write('oddboro:update-check\n');
+  emit({ type: 'change', table: 'app_update' });
+}
+
+/** True while any Odd or the office itself is running something. */
+function active(): boolean {
+  const design = currentDesign();
+  return runsActive() || (!!design && !design.finished);
+}
+
+/**
+ * What the shell and the Setup tab see. `install` turns true once the time
+ * has come, the Odds are held and nothing runs, or 20 minutes past it. When
+ * the shell is the one asking and the answer is yes, the app goes down now.
+ */
+export async function status(shell = false) {
+  const r = row() ?? (await updateRow());
+  const now = new Date();
+  const install = !!r.readyVersion && timeToInstall(r.installAt, now, active());
+  if (install && shell) state.row = await markDown();
+  return {
+    ready: !!r.readyVersion,
+    version: r.readyVersion,
+    notes: r.readyNotes,
+    installAt: r.installAt?.toISOString() ?? null,
+    install,
+    holding: !!r.readyVersion && held(now),
+    current: VERSION || 'development',
+    managed: MANAGED,
+    window: { start: r.windowStart, end: r.windowEnd },
+    checked: state.checked ?? null,
+    checking: !!state.asked,
+    checks: checksOn(),
+    waited: !!r.readyVersion && state.waited === r.readyVersion
+  };
+}
+
+export type UpdateStatus = Awaited<ReturnType<typeof status>>;
+
+/** A chat reads the same status as Setup, without release-note text. */
+export const updateForChat = async () => chatUpdateStatus.parse(await status());
