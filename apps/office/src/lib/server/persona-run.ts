@@ -1,7 +1,9 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // A persona Odd's chat, job or follow-up: its own coding tool does the work
 // first, as its hands, then the persona answers through its door on New
 // Altitude, in its own voice. The door takes no tools, so what the hands found
 // reaches it as words. Every word the office sends the door is in this file.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { ownerName, setQuiet, type StaffRow } from '@oddboro/ledger';
 import { QUIET_LINE } from '#lib/persona.ts';
 import { askPersona } from './persona.ts';
@@ -25,9 +27,10 @@ type Voiced = 'chat' | 'job' | 'follow-up';
 
 /** What the persona is told it was asked, by the kind of run. */
 const INTRO: Record<Voiced, (owner: string) => string> = {
-  chat: (owner) => `${owner} wrote to you in Oddboro, where you work as an Odd in their office:`,
-  job: (owner) => `Your job in ${owner}'s Oddboro office just ran. Its instructions:`,
-  'follow-up': (owner) => `Work in ${owner}'s Oddboro office:`
+  chat: (owner) =>
+    `${owner} wrote to you in ${PRODUCT_NAME}, where you work as an Odd in their office:`,
+  job: (owner) => `Your job in ${owner}'s ${PRODUCT_NAME} just ran. Its instructions:`,
+  'follow-up': (owner) => `Work in ${owner}'s ${PRODUCT_NAME}:`
 };
 
 /** Whether a persona Odd's run of this kind goes on to its persona. */

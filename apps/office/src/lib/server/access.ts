@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The steps of connecting a tool that the office does itself: a hosted
 // server's sign-in, and starting a server to list its tools. `upstream` is
 // the one way the office reaches an outside server, here and in the gateway
@@ -24,6 +25,7 @@ import {
   type ConnectorRow,
   type GoogleProduct
 } from '@oddboro/ledger';
+import { PRODUCT_SLUG } from '@oddboro/ledger/product';
 import { awsReady, secretNamesClient, toolKeys } from './aws.ts';
 import { calendarServer, EVENT_TOOLS, eventHold, type EventHold } from './google/calendar.ts';
 import { driveServer } from './google/drive.ts';
@@ -86,7 +88,7 @@ export async function upstream(c: ConnectorRow, open = false): Promise<Client> {
       throw new Error(`No way to start a ${String(missed)} connector`);
     }
   }
-  const client = new Client({ name: 'oddboro-office', version: '1.0.0' });
+  const client = new Client({ name: PRODUCT_SLUG, version: '1.0.0' });
   await client.connect(transport);
   return client;
 }
@@ -153,7 +155,7 @@ async function builtin(c: ConnectorRow): Promise<Client> {
   const token = tokenOf(c);
   const [ours, theirs] = InMemoryTransport.createLinkedPair();
   await make(token, c.config.account).connect(theirs);
-  const client = new Client({ name: 'oddboro-office', version: '1.0.0' });
+  const client = new Client({ name: PRODUCT_SLUG, version: '1.0.0' });
   await client.connect(ours);
   return client;
 }

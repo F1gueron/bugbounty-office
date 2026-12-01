@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Google Calendar through the gateway, as a run reaches it, and the owner's
 // click on the desk. Read only reaches the four read tools. With write, an
 // event that emails nobody follows the level (Act goes, Draft waits), and one
@@ -5,6 +6,7 @@
 // with sendUpdates=all only on the owner's click, and goes as the owner left
 // it. Google itself is a stand-in `fetch`. Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME, PRODUCT_SITE } from '@oddboro/ledger/product';
 import { test } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -160,7 +162,7 @@ test('Read only reaches the four read tools alone, and no tool deletes', async (
   }
 });
 
-test('at Draft an event with no guests waits on the desk, with the line Oddboro adds', async () => {
+test('at Draft an event with no guests waits on the desk, with the line the office adds', async () => {
   const place = { staffId: 'cara', run: 'run-cara-1' };
   const { token } = openGateway(
     [{ connector: await calendar(), level: 'act', waits: true }],
@@ -181,7 +183,7 @@ test('at Draft an event with no guests waits on the desk, with the line Oddboro 
   assert.equal(held.title, `Add "Lunch" to the calendar in ${(await calendar()).name}`);
   assert.equal(held.call.event?.account, OWNER);
   assert.deepEqual(held.call.event?.others, []);
-  assert.equal(held.call.arguments.description, 'Added by Oddboro: https://oddboro.com');
+  assert.equal(held.call.arguments.description, `Added by ${PRODUCT_NAME}: ${PRODUCT_SITE}`);
   assert.equal(held.call.arguments.oddboro_title, undefined);
 });
 
@@ -204,7 +206,7 @@ test('at Act an event with no guests goes at once, and nobody is emailed', async
     assert.equal(made.method, 'POST');
     assert.equal(made.url.pathname, '/calendar/v3/calendars/primary/events');
     assert.equal(made.url.searchParams.get('sendUpdates'), 'none');
-    assert.equal(made.body?.description, 'Added by Oddboro: https://oddboro.com');
+    assert.equal(made.body?.description, `Added by ${PRODUCT_NAME}: ${PRODUCT_SITE}`);
     assert.deepEqual(made.body?.start, {
       dateTime: '2026-11-20T12:00:00',
       timeZone: 'America/Los_Angeles'

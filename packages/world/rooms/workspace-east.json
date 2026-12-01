@@ -97,6 +97,39 @@
       "flip": true
     },
     {
+      "sprite": "desk",
+      "at": [14, 7],
+      "variant": "walnut",
+      "flip": true
+    },
+    {
+      "sprite": "desk-lamp",
+      "at": [15, 7],
+      "flip": true
+    },
+    {
+      "sprite": "chair",
+      "at": [14, 8],
+      "variant": "sage",
+      "flip": true
+    },
+    {
+      "sprite": "desk",
+      "at": [2, 7],
+      "flip": true
+    },
+    {
+      "sprite": "plant-small",
+      "at": [3, 7],
+      "flip": true
+    },
+    {
+      "sprite": "chair",
+      "at": [2, 8],
+      "variant": "rust",
+      "flip": true
+    },
+    {
       "sprite": "bookshelf",
       "at": [4, 3],
       "flip": true

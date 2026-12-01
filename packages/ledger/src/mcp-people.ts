@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Tools about people: pokes, hires, taking items off the desk, leaving the office
 // and the office's report.
 import { z } from 'zod';
@@ -28,6 +29,7 @@ import { currentSystem } from './platform.ts';
 import { computerWord } from './system-words.ts';
 import { leavesLine, leavingRefused } from './leaving.ts';
 import { reportPart } from './office-report.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { keepBugDraft } from './bug-drafts.ts';
 import { MANAGER_ROLE } from './managers.ts';
 import { clockTime, officeAt } from './time.ts';
@@ -187,14 +189,14 @@ if (offered('withdraw'))
     }
   );
 
-// A bug report about Oddboro, only in a chat (`inChat` on its row). The office
+// A bug report about this office, only in a chat (`inChat` on its row). The office
 // puts the draft on this run's reply when the run ends (bug-drafts.ts), and
 // the owner's File this opens it in the report form. It files nothing.
 if (offered('draft_bug_report'))
   tool(
     'draft_bug_report',
     {
-      description: `Draft a bug report about Oddboro itself, when ${OWNER} asks you to report a bug in this chat. Give a short title and the details: what happened, what they expected, and anything that helps fix it, such as the error. Under your reply, ${OWNER} gets File this, which opens the report form with your draft for them to review and edit. Nothing is filed until they choose there, so tell them to click File this. A second call in the same reply replaces the first draft.`,
+      description: `Draft a bug report about ${PRODUCT_NAME} itself, when ${OWNER} asks you to report a bug in this chat. Give a short title and the details: what happened, what they expected, and anything that helps fix it, such as the error. Under your reply, ${OWNER} gets File this, which opens the report form with your draft for them to review and edit. Nothing is filed until they choose there, so tell them to click File this. A second call in the same reply replaces the first draft.`,
       inputSchema: {
         // The report form's limits (TITLE_LIMIT and BODY_LIMIT in the office's bug-report.ts).
         title: z.string().trim().min(1).max(256).describe('One line that names the bug.'),

@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import { checkAccount, signIn, switchAccount } from './account-actions.ts';
   import { account } from './account.svelte.ts';
 
@@ -63,7 +65,7 @@
       case 'out':
         return {
           question: ask?.question ?? 'Have a New Altitude account?',
-          line: ask?.line ?? 'Sign in if you have one. Oddboro works the same without it.',
+          line: ask?.line ?? `Sign in if you have one. ${PRODUCT_NAME} works the same without it.`,
           action: { label: 'Sign in', start: signIn, style: primary }
         };
       case 'in':

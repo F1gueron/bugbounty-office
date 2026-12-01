@@ -1,3 +1,4 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
   import {
     POSTAL_COUNTRIES,
@@ -189,7 +190,7 @@
       class="text-sea underline underline-offset-2"
       href="https://oddboro.com/privacy"
       target="_blank"
-      rel="noreferrer">What is sent</a
+      rel="noreferrer">What is sent, on Oddboro's privacy page</a
     >
   </p>
 </section>

@@ -1,5 +1,7 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // A saved owner turn, its current attempt and its reply. Closing a page never
 // cancels work; Stop and Send now name one attempt in the live registry.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import {
@@ -236,7 +238,7 @@ export async function replyToOwnerTurn(
           ...(re ? [re.brief] : []),
           ...(/\b(bug|bugs|issue tracker)\b/i.test(message)
             ? [
-                '(For an Oddboro bug, draft the report with draft_bug_report: a short title and the details. The owner gets a File this bug report button under your reply, which opens the report form with your draft to review, and nothing is filed until they choose there. Tell them to click File this bug report.)'
+                `(For a ${PRODUCT_NAME} bug, draft the report with draft_bug_report: a short title and the details. The owner gets a File this bug report button under your reply, which opens the report form with your draft to review, and nothing is filed until they choose there. Tell them to click File this bug report.)`
               ]
             : []),
           ...aboutBrief(owner)

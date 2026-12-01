@@ -1,3 +1,5 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
+
 # packages/ledger
 
 `@oddboro/ledger`. The office's records in Postgres: the owner's name, the Odds (the
@@ -115,9 +117,9 @@ test that runs past 15 seconds (`--test-timeout=15000`), or past its own
 limit for the two tests that start several tool servers, at 15 seconds per
 server: 45 for the `propose_filter` test in `test/filters.test.ts`, 60 for
 the shared-project test in `test/project-tools.test.ts`. So a test past its
-timeout fails. A run that never exits, from a handle a test left open, CI ends at the
-test step's timeout (`timeout-minutes: 10` on each test step in
-`.github/workflows/ci.yml`). The
+timeout fails. A run that never exits, from a handle a test left open, goes on
+until you stop it: Oddboro's CI ends one at its test step's 10-minute timeout,
+and this fork runs no CI. The
 script never passes `--test-force-exit`: under it a run once reported 1,015 of
 its 1,058 tests and still exited 0. Of the others, the slowest stays under the cap with every
 suite running at once, so a busy Mac has room. A hang holds the database, so every later test in its file

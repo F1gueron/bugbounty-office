@@ -1,0 +1,4 @@
+program,name,pays,submissions
+example-alpha,Example Alpha,yes,open
+example-bravo,Example Bravo,no,open
+example-charlie,Example Charlie,no,paused

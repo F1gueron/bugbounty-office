@@ -1,4 +1,8 @@
-export const BUG_REPO = 'New-Altitude/Oddboro';
+// Modified for bugbounty-office: see MODIFICATIONS.md.
+import { PRODUCT_REPO } from '@oddboro/ledger/product';
+
+/** Where a bug report goes: this fork's issues. Oddboro's own are for Oddboro itself. */
+export const BUG_REPO = PRODUCT_REPO;
 export const ISSUES = `https://github.com/${BUG_REPO}/issues`;
 export const TITLE_LIMIT = 256;
 export const BODY_LIMIT = 65536;

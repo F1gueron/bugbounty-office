@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // How the owner installs the office's Grok, Codex and Gemini, signs each
 // tool's accounts in (Claude Code's too), and gives Gemini its API key, from
 // the office's page (routes/api/agents/[tool]), so no tool an Odd runs on
@@ -25,6 +26,7 @@ import {
   npmCommand,
   probe
 } from '@oddboro/ledger/platform';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { computerWord } from '@oddboro/ledger/system-words';
 import { claudeAccountOf, claudeHome, cleanEnv, forgetClaudeAccount } from './claude.ts';
 import { codexAccount, codexHome, codexSignIn } from './codex.ts';
@@ -273,7 +275,7 @@ export function npmMissing(name: string): string | undefined {
           .some((dir) => dir && existsSync(join(dir, 'npm.cmd')))
       : onPath('npm');
   if (found) return undefined;
-  return `${name} installs with npm, which comes with Node.js, and the office cannot find npm on this ${computerWord(currentSystem())}. Install Node.js from nodejs.org, then quit and reopen Oddboro.`;
+  return `${name} installs with npm, which comes with Node.js, and the office cannot find npm on this ${computerWord(currentSystem())}. Install Node.js from nodejs.org, then quit and reopen ${PRODUCT_NAME}.`;
 }
 
 /**

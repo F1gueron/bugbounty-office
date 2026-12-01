@@ -1,8 +1,10 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The owner's backup: what goes in and what stays out, a round trip that
 // brings the database and the files back, the office saved aside first, and
 // the files a restore refuses with nothing changed. Run with
 // `npm test -w @oddboro/ledger`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '../src/product.ts';
 import {
   existsSync,
   mkdirSync,
@@ -252,8 +254,9 @@ test('a file that is not a backup, a damaged one, a newer one, and one reaching 
   await database('first');
   const good = await makeBackup();
   const before = snapshot();
+  const notABackup = new RegExp(`not a ${PRODUCT_NAME} backup`);
   const cases: [string, Buffer, RegExp][] = [
-    ['plain text', Buffer.from('hello, this is not a backup'), /not an Oddboro backup/],
+    ['plain text', Buffer.from('hello, this is not a backup'), notABackup],
     ['cut in half', good.subarray(0, Math.floor(good.length / 2)), /damaged/],
     [
       'a byte changed',
@@ -263,16 +266,12 @@ test('a file that is not a backup, a damaged one, a newer one, and one reaching 
     ['a newer version', handMade([], { version: '1.3.0' }), /newer version/],
     ['a newer format', handMade([], { format: 2 }), /newer version/],
     ['a newer database', handMade([], { migrations: 99_999_999_999_999 }), /newer version/],
-    [
-      'a path with ..',
-      handMade([{ path: 'staff/../../evil.txt', data: 'x' }]),
-      /not an Oddboro backup/
-    ],
-    ['a full path', handMade([{ path: '/tmp/evil.txt', data: 'x' }]), /not an Oddboro backup/],
-    ['a sign-in', handMade([{ path: 'accounts/claude/x', data: 'x' }]), /not an Oddboro backup/],
-    ['a link', handMade([{ path: 'staff/link', type: '2' }]), /not an Oddboro backup/],
-    ['a hard link', handMade([{ path: 'staff/link', type: '1' }]), /not an Oddboro backup/],
-    ['no database', handMade([{ path: 'staff/a.md', data: 'x' }]), /not an Oddboro backup/]
+    ['a path with ..', handMade([{ path: 'staff/../../evil.txt', data: 'x' }]), notABackup],
+    ['a full path', handMade([{ path: '/tmp/evil.txt', data: 'x' }]), notABackup],
+    ['a sign-in', handMade([{ path: 'accounts/claude/x', data: 'x' }]), notABackup],
+    ['a link', handMade([{ path: 'staff/link', type: '2' }]), notABackup],
+    ['a hard link', handMade([{ path: 'staff/link', type: '1' }]), notABackup],
+    ['no database', handMade([{ path: 'staff/a.md', data: 'x' }]), notABackup]
   ];
   for (const [name, bytes, why] of cases) {
     await assert.rejects(backup.stageRestore(from(bytes)), why, name);

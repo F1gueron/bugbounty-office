@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import RestoreBackup from './RestoreBackup.svelte';
 
   // The Setup tab's Backup section: one click makes one file of the whole
@@ -27,8 +29,8 @@
     </p>
     {#if made}
       <p class="text-xs text-faint" role="status">
-        {app ? 'Your browser saves it' : 'It downloads'} as Oddboro backup with today's date, once the
-        office has made it.
+        {app ? 'Your browser saves it' : 'It downloads'} as {PRODUCT_NAME} backup with today's date, once
+        the office has made it.
       </p>
     {/if}
     <RestoreBackup />

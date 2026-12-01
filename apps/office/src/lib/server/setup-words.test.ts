@@ -1,9 +1,11 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // What Setup and the page call this computer on each system: off a Mac they
 // name no Mac, but for the one sentence that lists the systems. Setup's
 // checks, its Docker and database fixes (which the terminal's setup shows
 // too) and the page's header, in an office under test (office-under-test.ts).
 // Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -15,7 +17,7 @@ const page = await import('../../routes/+page.server.ts');
 const setupRoute = await import('../../routes/api/setup/+server.ts');
 
 /** The one sentence that names a Mac on every system, since it is true on each. */
-const ALLOWED = ['Oddboro runs on a Mac, Linux or Windows.'];
+const ALLOWED = [`${PRODUCT_NAME} runs on a Mac, Linux or Windows.`];
 const MAC = /\bMac\b/;
 const withoutAllowed = (text: string) => ALLOWED.reduce((t, a) => t.replaceAll(a, ''), text);
 

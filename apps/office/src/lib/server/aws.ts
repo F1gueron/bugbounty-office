@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // AWS, signed in to by the office itself through IAM Identity Center. The
 // owner signs in once on AWS's own page (a device sign-in), and the office
 // keeps the tokens in the system's secret store and renews them until the
@@ -8,6 +9,7 @@
 //   another tool its key (`fromAws`). No value ever reaches an Odd.
 // - AWS read only and AWS builder: the role AWS's MCP Server runs as for the
 //   Odds, which must not read a secret value (`checkNoValueRead`).
+import { PRODUCT_NAME, PRODUCT_SLUG } from '@oddboro/ledger/product';
 import {
   GetSecretValueCommand,
   ListSecretsCommand,
@@ -160,7 +162,7 @@ export async function startAwsSignIn(
   if (!s || s.clientEnds - MARGIN_MS < Date.now()) {
     const r = await oidc.send(
       new RegisterClientCommand({
-        clientName: 'Oddboro office',
+        clientName: PRODUCT_NAME,
         clientType: 'public',
         scopes: ['sso:account:access'],
         grantTypes: ['urn:ietf:params:oauth:grant-type:device_code', 'refresh_token']
@@ -469,7 +471,7 @@ export function listProblem(e: unknown, region: string): string {
 export function startProblem(e: unknown): string {
   const why = e instanceof Error ? e.message : String(e);
   return /ENOENT|uvx/.test(why)
-    ? "Oddboro starts AWS's tool with uv, and this computer does not have it. Install uv, then click Check and connect again."
+    ? `${PRODUCT_NAME} starts AWS's tool with uv, and this computer does not have it. Install uv, then click Check and connect again.`
     : `AWS's tool did not start: ${why}`;
 }
 
@@ -517,7 +519,7 @@ export function secretNamesServer(
   list: () => Promise<{ name: string; description: string }[]>
 ): Server {
   const server = new Server(
-    { name: 'oddboro-aws-secrets', version: '1.0.0' },
+    { name: `${PRODUCT_SLUG}-aws-secrets`, version: '1.0.0' },
     { capabilities: { tools: {} } }
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -550,7 +552,7 @@ export function secretNamesServer(
 export async function secretNamesClient(list = awsSecretNames): Promise<Client> {
   const [ours, theirs] = InMemoryTransport.createLinkedPair();
   await secretNamesServer(list).connect(theirs);
-  const client = new Client({ name: 'oddboro-office', version: '1.0.0' });
+  const client = new Client({ name: PRODUCT_SLUG, version: '1.0.0' });
   await client.connect(ours);
   return client;
 }

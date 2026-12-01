@@ -1,8 +1,10 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The office's own Gmail server (gmail.ts), over MCP as the gateway reaches
 // it, against a stand-in Google: `fetch` answers what each test says and
 // keeps every request, so the test sees what would have gone to Google.
 // Run with `node --test --experimental-test-module-mocks apps/office/src/lib/server/google/*.test.ts`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME, PRODUCT_SITE } from '@oddboro/ledger/product';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -353,23 +355,23 @@ test('create_draft writes a reply in the thread, ending with the footer, and a l
   assert.deepEqual(parts, [
     {
       type: 'text/plain',
-      text: 'Yes, Friday works.\r\nThanks\r\n\r\nSent from Oddboro (https://oddboro.com)'
+      text: `Yes, Friday works.\r\nThanks\r\n\r\nSent from ${PRODUCT_NAME} (${PRODUCT_SITE})`
     },
     {
       type: 'text/html',
-      text: '<div>Yes, Friday works.<br>\r\nThanks<br>\r\n<br>\r\nSent from <a href="https://oddboro.com">Oddboro</a></div>'
+      text: `<div>Yes, Friday works.<br>\r\nThanks<br>\r\n<br>\r\nSent from <a href="${PRODUCT_SITE}">${PRODUCT_NAME}</a></div>`
     }
   ]);
   assert.match(r.text, /Draft d7 is saved in Drafts\. Nothing was sent\./);
   // A body that already ends with it keeps one.
   await use(
     'create_draft',
-    { to: 'ann@x.test', body: 'Hi.\n\nSent from [Oddboro](https://oddboro.com)' },
+    { to: 'ann@x.test', body: `Hi.\n\nSent from [${PRODUCT_NAME}](${PRODUCT_SITE})` },
     () => ({ id: 'd8' })
   );
   assert.equal(
     draftOf(sent[0].body).parts[0].text,
-    'Hi.\r\n\r\nSent from Oddboro (https://oddboro.com)'
+    `Hi.\r\n\r\nSent from ${PRODUCT_NAME} (${PRODUCT_SITE})`
   );
 });
 

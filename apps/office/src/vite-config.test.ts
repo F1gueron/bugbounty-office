@@ -1,15 +1,17 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The dev server answers only this computer, and launches no editor for any
 // page: Vite's own dev server with the office's plugin, in a throwaway folder,
 // and the loopback plugin's hook on a stand-in server. Run with
 // `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path, { join } from 'node:path';
 import { after, test } from 'node:test';
 import { createServer, type ViteDevServer } from 'vite';
 import config, {
+  audioFiles,
   buildOptions,
   mapSource,
   noEditorLaunch,
@@ -171,6 +173,19 @@ test('every release job names a source map entry the same way', () => {
     rewriteSources('../../../src/hooks.server.ts', {}, { mapDir: chunks }),
     'apps/office/src/hooks.server.ts'
   );
+});
+
+test('the music is the m4a and mp3 files in static/audio/, and no folder is no music', () => {
+  const dir = join(folder, 'audio');
+  mkdirSync(join(dir, 'a folder.mp3'), { recursive: true });
+  for (const name of ['b.mp3', 'a.m4a', 'Loud.MP3', 'notes.txt', 'cover.jpg', '._a.m4a'])
+    writeFileSync(join(dir, name), '');
+  // Code-point order, the same on every machine.
+  assert.deepEqual(audioFiles(dir), ['Loud.MP3', 'a.m4a', 'b.mp3']);
+  assert.deepEqual(audioFiles(join(folder, 'no-audio-here')), []);
+  // The config hands the player whatever this checkout holds, which may be nothing.
+  const { define } = config({ command: 'serve', mode: 'development' });
+  assert.deepEqual(JSON.parse(String(define?.__AUDIO_FILES__)), audioFiles());
 });
 
 test("the office links to the site's dev server only under a developer's npm run dev", () => {

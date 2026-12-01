@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The owner's New Altitude account, signed in from this office. The office is
 // its own public client (registered on first use, PKCE, a loopback address),
 // asks for the profile and personas permissions, and keeps the sign-in with
@@ -6,6 +7,7 @@
 // (`persona.ts`) need it: `accountToken()` is the one way to get its token.
 import { auth } from '@modelcontextprotocol/sdk/client/auth.js';
 import { OFFICE_URL } from '@oddboro/ledger';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { checkKeyring } from '@oddboro/ledger/checks';
 import { secretStore } from '@oddboro/ledger/secrets';
 import type { Account, AccountStatus } from '#lib/account.ts';
@@ -59,7 +61,7 @@ const noStore = () =>
  * A sign-in page that can no longer finish, the account's or a persona's: a
  * newer one was opened, it already finished, or the sign-in already holds tokens.
  */
-export const OLD_LINK = 'This sign-in link is old. Start it again from Oddboro.';
+export const OLD_LINK = `This sign-in link is old. Start it again from ${PRODUCT_NAME}.`;
 
 class AccountProvider extends KeychainProvider {
   /**

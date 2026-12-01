@@ -9,7 +9,14 @@
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "BB_OFFICE_CONFIG",
+        "OFFICE_LIVE_STATE",
+        "OFFICE_LIVE_IGNORE",
+        "SSH_AUTH_SOCK",
+        "__CF_USER_TEXT_ENCODING"
+      ]
     },
     "lint": {},
     "check-types": {

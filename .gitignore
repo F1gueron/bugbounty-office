@@ -1,3 +1,4 @@
+# Modified for bugbounty-office: see MODIFICATIONS.md.
 node_modules/
 .turbo/
 .svelte-kit/
@@ -12,3 +13,8 @@ out/
 
 # The private-words list and local-only files. Never tracked.
 data/
+
+# Your own music for the office's player. Oddboro's tracks are not in this fork (LICENSE-ASSETS),
+# and yours stay out of commits too.
+apps/office/static/audio/
+apps/site/static/audio/

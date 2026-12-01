@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // One authenticated loopback App Server for the office and its native terminal.
 // App Server owns the user's threads. The office owns only its child and this connection.
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -8,6 +9,7 @@ import { dirname, isAbsolute } from 'node:path';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import WebSocket from 'ws';
+import { PRODUCT_SLUG } from '@oddboro/ledger/product';
 import { nativeCommand, nativeEnv } from './native.ts';
 
 export type RpcMessage = {
@@ -165,7 +167,7 @@ export async function startCodex(receive: (m: RpcMessage) => void, closed: () =>
       const ws = await connect(url, token).catch(() => undefined);
       if (ws) {
         const rpc = new CodexRpc(url, token, ws, child, receive, closed);
-        await rpc.request('initialize', { clientInfo: { name: 'oddboro', version: '1' } });
+        await rpc.request('initialize', { clientInfo: { name: PRODUCT_SLUG, version: '1' } });
         rpc.send({ method: 'initialized' });
         return rpc;
       }
@@ -199,7 +201,7 @@ export async function joinCodex(
   await once(ws, 'open');
   const rpc = new CodexRpc('unix://' + socketPath, '', ws, undefined, receive, closed);
   try {
-    await rpc.request('initialize', { clientInfo: { name: 'oddboro', version: '1' } });
+    await rpc.request('initialize', { clientInfo: { name: PRODUCT_SLUG, version: '1' } });
     rpc.send({ method: 'initialized' });
     return rpc;
   } catch (e) {

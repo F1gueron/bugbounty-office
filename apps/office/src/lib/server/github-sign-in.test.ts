@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // A hosted server that signs in through GitHub, which lets no app register
 // itself (issue #64): the office signs in with New Altitude's GitHub app and
 // its own scopes. GitHub and GitHub's MCP server are a stand-in on 127.0.0.1,
@@ -5,6 +6,7 @@
 // throwaway folder. The secret store is a Map. Run with
 // `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -220,7 +222,6 @@ test("a build without the GitHub app's secret says so on Sign in, never that the
   delete process.env.ODDBORO_GITHUB_CLIENT_SECRET;
   store.clear();
   await assert.rejects(hostedSignIn('githubcopilot'), {
-    message:
-      'This copy of Oddboro was built without its GitHub sign-in. Update Oddboro, or in development set ODDBORO_GITHUB_CLIENT_SECRET in .env.'
+    message: `${PRODUCT_NAME} has no GitHub sign-in of its own. It signs in as Oddboro's GitHub app, New Altitude's, whose secret only Oddboro's own builds carry (ODDBORO_GITHUB_CLIENT_SECRET in .env).`
   });
 });

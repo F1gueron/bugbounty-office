@@ -1,5 +1,7 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Exercise the same MCP tools a run receives. Only Google's HTTP reply is a fixture.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME, PRODUCT_SITE } from '@oddboro/ledger/product';
 import { after, test, type TestContext } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -207,10 +209,18 @@ test('a change to an event with guests on it waits for the click, and keeps the 
   ]);
 });
 
-test('the line Oddboro adds goes in once, and the owner edits only the event itself', () => {
-  assert.equal(withEventFooter(undefined), 'Added by Oddboro: https://oddboro.com');
-  assert.equal(withEventFooter('Agenda'), 'Agenda\n\nAdded by Oddboro: https://oddboro.com');
+test('the line the office adds goes in once, and the owner edits only the event itself', () => {
+  const footer = `Added by ${PRODUCT_NAME}: ${PRODUCT_SITE}`;
+  assert.equal(withEventFooter(undefined), footer);
+  assert.equal(withEventFooter('Agenda'), `Agenda\n\n${footer}`);
   assert.equal(withEventFooter(withEventFooter('Agenda')), withEventFooter('Agenda'));
+  // The line Oddboro wrote before this fork named itself counts too: no second one.
+  const oddboros = 'Agenda\n\nAdded by Oddboro: https://oddboro.com';
+  assert.equal(withEventFooter(oddboros), oddboros);
+  assert.equal(
+    withEventFooter('Added by Oddborough council'),
+    'Added by Oddborough council\n\n' + footer
+  );
   const held = { calendar_id: 'team', event_id: 'e1', summary: 'Old', location: 'Here' };
   const event = {
     others: [],
@@ -461,13 +471,15 @@ test('"all events" from one occurrence moves the whole series as far as that one
     dateTime: '2026-11-06T12:00:00',
     timeZone: 'America/Los_Angeles'
   });
-  // A Zoom call comes from an add-on: Oddboro never takes it off.
+  // A Zoom call comes from an add-on: the office never takes it off.
   const zoom = await client.callTool({
     name: 'update_event',
     arguments: { event_id: 'series', google_meet: false },
     ...yes
   });
-  assert.match(JSON.stringify(zoom.content), /Zoom Meeting, which Oddboro cannot change/);
+  assert.ok(
+    JSON.stringify(zoom.content).includes(`Zoom Meeting, which ${PRODUCT_NAME} cannot change`)
+  );
 });
 
 test('"this and following" ends the series the day before and starts a new one with the change', async (t) => {

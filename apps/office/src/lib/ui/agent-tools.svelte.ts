@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The coding tools this system offers an Odd, each one's sign-in in the
 // office, the tool the office runs on and the tools coming later
 // (`/api/agents`), with the calls that pick the office's tool, install a tool
@@ -9,6 +10,7 @@
 // after any of them installs a tool, changes a sign-in or hears a sign-in
 // page's address, and, through the component's window focus, while a sign-in
 // waits on its page or an install started before a refresh runs.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import type { Agent } from '@oddboro/ledger/agents';
 import type { AccountState, AgentTool, LaterTool } from '../../routes/api/agents/+server.ts';
 import { call, stream } from './api.ts';
@@ -123,7 +125,7 @@ export class AgentTools {
     const after = this.tools.find((t) => t.id === id);
     if (ok && after && !after.installed && mine === this.#attempts[id])
       this.problems[id] =
-        `${after.name} installed, but the office cannot find it yet. Restart Oddboro.`;
+        `${after.name} installed, but the office cannot find it yet. Restart ${PRODUCT_NAME}.`;
   }
 
   /**

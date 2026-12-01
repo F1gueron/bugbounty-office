@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // What an install needs, checked one thing at a time: this computer, Claude Code,
 // the database, ledger search and the optional helpers. `npm run setup` walks the owner
 // through these, and the office's Setup window shows them again. Nothing here
@@ -23,6 +24,7 @@ import {
   RUNS_HERE,
   type DownloadProgress
 } from './search-model.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { secretStore } from './secrets.ts';
 import { computerWord } from './system-words.ts';
 
@@ -94,7 +96,7 @@ export async function checkMac(): Promise<Check> {
     name: 'System',
     state: 'missing',
     found: `This is ${currentPlatform()}`,
-    fix: 'Oddboro runs on a Mac, Linux or Windows.'
+    fix: `${PRODUCT_NAME} runs on a Mac, Linux or Windows.`
   };
 }
 

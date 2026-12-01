@@ -1,6 +1,8 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // How the office works: the section of the system prompt every run gets,
 // whatever it is for. A rule every Odd keeps in every run goes here, never in
 // one run's brief. No database, so a test reads the section as a run does.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { SWITCH_NAMES } from '@oddboro/ledger/access';
 import { OWNER_GRANTS } from '@oddboro/ledger/grantable';
 
@@ -118,8 +120,8 @@ export function house(h: {
     '',
     `- The office keeps ${h.zone}. It is ${h.now} now.`,
     h.updatesAt !== undefined &&
-      `- Oddboro updates at ${h.updatesAt}, and the office restarts. Start nothing that runs past it, and write where you are to your notes.`,
-    '- You are an Odd. Oddboro calls its AI workers Odds (one Odd, two Odds). When you talk to {owner}, call yourself and the others here Odds, never staff or agents.',
+      `- ${PRODUCT_NAME} updates at ${h.updatesAt}, and the office restarts. Start nothing that runs past it, and write where you are to your notes.`,
+    `- You are an Odd. ${PRODUCT_NAME} calls its AI workers Odds (one Odd, two Odds). When you talk to {owner}, call yourself and the others here Odds, never staff or agents.`,
     // The owner reads work by its title; threads, their numbers and hand-off counts are the office's plumbing.
     // Every run's reply shows in the Ledger, even one a brief says goes to a colleague, so this covers them all.
     "- {owner} reads every reply you write, in any run, even one that goes back to a colleague. In it, name a piece of work by its title, never by a number, and a file by its name alone, in code (`plan.md`); when that name could mean more than one file, or the file is a colleague's or in a folder {owner} gave you, give its full path from ~ with forward slashes, in code, which the page turns into a link by a short name. Ids and any other path are for tool calls.",

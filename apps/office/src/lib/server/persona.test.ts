@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // New Altitude personas in the office, end to end against a fake New Altitude
 // (`fake-new-altitude.ts`) that lists the made-up persona `pat`: the account's
 // wider sign-in, each persona's own sign-in through the shared callback, the
@@ -6,6 +7,7 @@
 // in account.test.ts: the system's own would refuse every grant on a Mac with
 // no Keychain prompt to answer. Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -456,7 +458,7 @@ test("a new account sign-in makes the account's older page old and leaves a pers
 
   assert.equal(
     (await finish(String(older))).message,
-    'This sign-in link is old. Start it again from Oddboro.'
+    `This sign-in link is old. Start it again from ${PRODUCT_NAME}.`
   );
   assert.equal((await finish(String(newer))).title, 'Signed in');
   assert.equal((await finish(String(added.body.url))).title, 'Connected');
@@ -465,7 +467,7 @@ test("a new account sign-in makes the account's older page old and leaves a pers
 
 test("only a persona's newest sign-in page finishes, and an older one leaves the sign-in it holds alone", async () => {
   const PAT_GRANT = 'new-altitude-persona-pat:oauth';
-  const OLD = 'This sign-in link is old. Start it again from Oddboro.';
+  const OLD = `This sign-in link is old. Start it again from ${PRODUCT_NAME}.`;
   const twoPages = async () => {
     assert.equal((await persona('DELETE', 'pat')).status, 200);
     // Add pressed twice: a blocked pop-up, then the waiting link.
@@ -503,7 +505,7 @@ test("only a persona's newest sign-in page finishes, and an older one leaves the
   try {
     assert.equal(
       (await finish(String(body.url))).message,
-      'New Altitude did not finish the sign-in. Press Add or Reconnect in Oddboro again.'
+      `New Altitude did not finish the sign-in. Press Add or Reconnect in ${PRODUCT_NAME} again.`
     );
   } finally {
     fake.refused.delete('/token');

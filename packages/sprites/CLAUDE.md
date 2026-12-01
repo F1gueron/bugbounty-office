@@ -1,3 +1,5 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
+
 # packages/sprites
 
 Every piece of art in the office, as text. One character per pixel, every
@@ -25,10 +27,13 @@ check that catches a missed place: `docs/architecture.md`.
   `looks/managers/` holds the portraits of the ready-made Office Managers
   whose looks are generated (their specs live in the ledger's `managers.ts`).
 
-- `scripts/mark.ts` draws Oddboro's mark, the glowing pixel O, into every
-  icon and logo file (`npm run mark`, on a Mac). The grid itself is
+- `scripts/mark.ts` draws Oddboro's mark, the glowing pixel O, into Oddboro's
+  site and desktop app icons (`npm run mark`, on a Mac). The grid itself is
   `src/mark.ts` (`@oddboro/sprites/mark`), which the site's link preview draws
-  too. ART.md says where each goes.
+  too. This fork keeps those as Oddboro made them. The office's own mark is a
+  gold beetle, `mark/office.px` (outside `src/`, so not in the atlas), and
+  `scripts/office-mark.ts` draws it into the office's favicon
+  (`npm run office-mark`). ART.md says where each goes.
 
 - `src/props/street/street-bus.px` is the bus that brings a new owner's Office
   Manager on their first visit.

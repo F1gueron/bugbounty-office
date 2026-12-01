@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import { ADVANCED_CONSENT } from '@oddboro/ledger/access';
   import { call } from './api.ts';
   import { advanced } from './windows.svelte.ts';
@@ -58,8 +60,8 @@
     </div>
   {:else}
     <p class="text-muted">
-      Features that work outside Oddboro’s limits, such as Projects: Claude Code and Codex in your
-      own folders. Off until you turn it on.
+      Features that work outside {PRODUCT_NAME}’s limits, such as Projects: Claude Code and Codex in
+      your own folders. Off until you turn it on.
     </p>
     <button class="self-start {button}" onclick={() => (asking = true)}>Turn on</button>
   {/if}

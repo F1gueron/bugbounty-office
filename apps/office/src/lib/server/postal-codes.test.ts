@@ -1,8 +1,16 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Finding a postal code in a GeoNames country file, on this computer.
 // Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findPostal, lookUpPostal, parsePostalFile, type PostalRow } from './postal-codes.ts';
+import { PRODUCT_SITE } from '@oddboro/ledger/product';
+import {
+  findPostal,
+  lookUpPostal,
+  parsePostalFile,
+  USER_AGENT,
+  type PostalRow
+} from './postal-codes.ts';
 import { makeZip } from './zip-harness.ts';
 
 /** Lines in GeoNames' own shape: country, code, place, region, region code, two more levels, then latitude and longitude. */
@@ -94,14 +102,19 @@ test('a code not found says so plainly and offers the closest', () => {
   assert.deepEqual(findPostal('US', '  ', rows(US)), { missing: 'Type a postal code.' });
 });
 
+test('the user agent MET Norway and GeoNames see names this office and its page, never Oddboro', () => {
+  assert.equal(
+    USER_AGENT,
+    `BugBountyOffice/${process.env.ODDBORO_VERSION || 'development'} ${PRODUCT_SITE}`
+  );
+  assert.doesNotMatch(USER_AGENT, /oddboro/i);
+});
+
 test("the lookup downloads only the country's file and keeps only the match", async (t) => {
   const asked: string[] = [];
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     asked.push(url);
-    assert.match(
-      String((init.headers as Record<string, string>)['User-Agent']),
-      /^Oddboro\/\S+ https:\/\/oddboro\.com$/
-    );
+    assert.equal((init.headers as Record<string, string>)['User-Agent'], USER_AGENT);
     if (url.endsWith('/XX.zip')) return new Response('Not found', { status: 404 });
     return new Response(
       makeZip([

@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Email replies an Odd proposes (`propose_reply`), and whose work an item came
 // from (`via`). The tool server (src/mcp.ts) runs in a process of its own, as
 // the office starts one for each run, over the office's own database. It
@@ -9,6 +10,7 @@
 // propose_reply store the colleague the office names in `VIA`. Run with
 // `npm test -w @oddboro/ledger`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME, PRODUCT_SITE } from '../src/product.ts';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -152,7 +154,7 @@ test('each call raises one reply ask with the email, and the owner sees it on th
     to: ['Ada <ada@example.com>'],
     cc: [],
     subject: 'Re: Lunch on Friday?',
-    body: 'Hi Ada,\n\nFriday works.\n\nSent from Oddboro',
+    body: `Hi Ada,\n\nFriday works.\n\nSent from ${PRODUCT_NAME}`,
     summary: 'Ada asks whether Friday lunch works.',
     connector: 'gmail'
   });
@@ -164,12 +166,12 @@ test('each call raises one reply ask with the email, and the owner sees it on th
       ...REPLY,
       gmail_thread_id: 't-signed',
       in_reply_to: 'm-signed',
-      body: 'Hi Ada.\n\nSent from [Oddboro](https://oddboro.com)\n'
+      body: `Hi Ada.\n\nSent from [${PRODUCT_NAME}](${PRODUCT_SITE})\n`
     }
   });
   assert.equal(
     (await ask(idOf(said(signed))))?.reply?.body,
-    'Hi Ada.\n\nSent from [Oddboro](https://oddboro.com)\n'
+    `Hi Ada.\n\nSent from [${PRODUCT_NAME}](${PRODUCT_SITE})\n`
   );
   const bad = await c.callTool({ name: 'propose_reply', arguments: { ...REPLY, draft: 'x' } });
   assert.equal(bad.isError, true, 'a key it does not take is refused');

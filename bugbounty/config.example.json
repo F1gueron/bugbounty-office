@@ -1,0 +1,20 @@
+{
+  "_comment": "Copy this file to ~/.config/bugbounty-office/config.json and edit it. Every key is optional; bugbounty/README.md lists them all with their defaults.",
+  "workspace": "~/bugbounty",
+  "targetsDir": "targets",
+  "launch": {
+    "_comment": "What the Hack button starts in your workspace. Read it before you press the button. With \"terminal\": false the button opens nothing and shows the whole line it would run; set it to true once the prompt and the permission mode are what you want. Add \"model\" and \"effort\" to choose them; without them Claude Code uses its own.",
+    "terminal": false,
+    "permissionMode": "default",
+    "prompt": "/goal Find a valid, in-scope, reportable vulnerability in {handle}. Work only within the program's published scope and rules; notes live in {targetsDir}/{handle}/."
+  },
+  "agents": {
+    "_comment": "Claude Code agent types your workspace defines, each to the room its work shows in, such as \"reviewer\": \"REPORTS\". None by default: a session then stays in SEARCH."
+  },
+  "stats": {
+    "_comment": "Optional HackerOne numbers for the Targets tab, from CSV files you keep. Paths are absolute, start with ~/, or are relative to the workspace.",
+    "reportsCsv": null,
+    "programsCsv": null,
+    "aliases": {}
+  }
+}

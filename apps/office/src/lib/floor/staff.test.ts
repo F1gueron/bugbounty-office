@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // An Odd visiting a colleague: out, a short stay, and back to the spot it
 // held; and an icon playing once over its head. A floor with no renderer,
 // ticked by hand. Run with `npm test -w @oddboro/office`.
@@ -189,7 +190,9 @@ test('visits wait their turn behind the trip under way, up to three', () => {
 
 for (const [how, move] of [
   ['sent', (a: StaffActor) => a.sendTo(third)],
-  ['assigned', (a: StaffActor) => a.assign('work', [third], new Set())]
+  // The bug-bounty office: a job never takes a desk in another room, so the desk this
+  // test assigns sits in ada's own room. The test is about the trip, not the room.
+  ['assigned', (a: StaffActor) => a.assign('work', [{ ...third, room: 'ada#0' }], new Set())]
 ] as const)
   test(`being ${how} somewhere ends the trip and the visits behind it`, () => {
     const floor = floorOf();
@@ -354,4 +357,21 @@ test('an Odd that leaves the floor, or the office, takes its icon with it', () =
   const other = floor.added.at(-1)!;
   b.destroy();
   assert.equal(other.destroyed, true);
+});
+
+// The bug-bounty office: nobody wanders into a room that is not theirs.
+test('a job never borrows a desk in another room', () => {
+  const floor = floorOf();
+  const a = seated(floor, 'ada', ada);
+  assert.equal(a.assign('work', [third], new Set(['ada'])), false, 'third is in another room');
+  assert.equal(a.spotId, 'ada', 'it keeps its own seat');
+});
+
+test('resting happens only in the dormitory', () => {
+  const floor = floorOf();
+  const a = seated(floor, 'ada', ada);
+  const couch = { ...desk('couch', 5), room: 'break-room#5', activity: 'rest' } as PlacedSpot;
+  const bed = { ...desk('bed', 8), room: 'dormitory#11', activity: 'rest' } as PlacedSpot;
+  assert.ok(a.assign('rest', [couch, bed], new Set()));
+  assert.equal(a.spotId, 'bed', 'the couch in the break room is never a bed');
 });

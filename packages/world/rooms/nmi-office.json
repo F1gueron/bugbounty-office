@@ -1,0 +1,86 @@
+{
+  "id": "nmi-office",
+  "name": "Needs more info",
+  "wall": "wall-plaster",
+  "floor": "oak",
+  "map": [
+    "WWWWWWWWWWWWWWWW",
+    "WWNNWWWNNWWWWNNW",
+    "WWNNWWWNNWWWWNNW",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "W..............W",
+    "WWWWWWW..WWWWWWW"
+  ],
+  "props": [
+    {
+      "sprite": "desk",
+      "at": [1, 4]
+    },
+    {
+      "sprite": "chair",
+      "at": [2, 5]
+    },
+    {
+      "sprite": "desk",
+      "at": [3, 4],
+      "variant": "ash"
+    },
+    {
+      "sprite": "chair",
+      "at": [4, 5],
+      "variant": "sage"
+    },
+    {
+      "sprite": "desk",
+      "at": [5, 4]
+    },
+    {
+      "sprite": "chair",
+      "at": [6, 5]
+    },
+    {
+      "sprite": "desk",
+      "at": [7, 4],
+      "variant": "walnut"
+    },
+    {
+      "sprite": "chair",
+      "at": [8, 5],
+      "variant": "rust"
+    },
+    {
+      "sprite": "desk",
+      "at": [9, 4]
+    },
+    {
+      "sprite": "chair",
+      "at": [10, 5]
+    },
+    {
+      "sprite": "desk",
+      "at": [11, 4],
+      "variant": "ash"
+    },
+    {
+      "sprite": "chair",
+      "at": [12, 5],
+      "variant": "sage"
+    },
+    {
+      "sprite": "filing-cabinet",
+      "at": [13, 3]
+    },
+    {
+      "sprite": "plant-tall",
+      "at": [13, 7]
+    },
+    {
+      "sprite": "floor-lamp",
+      "at": [1, 7]
+    }
+  ]
+}

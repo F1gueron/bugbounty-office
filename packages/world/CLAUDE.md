@@ -1,3 +1,5 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
+
 # packages/world
 
 How spaces are built. A room template (`rooms/*.json`) is a reusable stamp: a
@@ -125,15 +127,28 @@ add its case to `recipe()`'s switch, or the kind gets no furniture of its own.
 The room an Odd names in a hire proposal (`room` in `hireFields`,
 `packages/ledger/src/mcp-run.ts`) lists Main Street's rooms by hand.
 
-| File                | What it does                                               |
-| ------------------- | ---------------------------------------------------------- |
-| `src/types.ts`      | Every shape: templates, plans, cells, draw commands, spots |
-| `src/compose.ts`    | Plan to world, with walls fitted to their neighbours       |
-| `src/generate.ts`   | A spec to a plan and rooms, with the limits, and checks    |
-| `src/path.ts`       | A* over the walkable grid                                  |
-| `src/render.ts`     | Paints a world from its sprites, Node only (`./render`)    |
-| `src/light.ts`      | Ambient light and sky colour by hour                       |
-| `src/load.ts`       | Reads rooms and plans from disk (server only)              |
-| `scripts/render.ts` | Renders a plan, room or `spec:<file>` to `out/`            |
+| File                     | What it does                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `src/types.ts`           | Every shape: templates, plans, cells, draw commands, spots                       |
+| `src/compose.ts`         | Plan to world, with walls fitted to their neighbours                             |
+| `src/generate.ts`        | A spec to a plan and rooms, with the limits, and checks                          |
+| `src/path.ts`            | A* over the walkable grid                                                        |
+| `src/render.ts`          | Paints a world from its sprites, Node only (`./render`)                          |
+| `src/light.ts`           | Ambient light and sky colour by hour                                             |
+| `src/load.ts`            | Reads rooms and plans from disk (server only)                                    |
+| `scripts/render.ts`      | Renders a plan, room or `spec:<file>` to `out/`                                  |
+| `scripts/dorm-check.ts`  | Checks a Main Street layout before the office reads it (below)                   |
+| `scripts/reach-check.ts` | Walks from the sidewalk below the front door and counts reachable spots per room |
+| `scripts/spot-census.ts` | Which activities each room offers; rest only in `dormitory#` rooms               |
+
+`scripts/dorm-check.ts` composes explicit plan and room JSON paths and fails on a
+throw, an empty cell, a spot nobody can walk to, a dormitory bed count off
+target, or a room hunts walk to with too few seats to sit on: SEARCH ten hunts,
+every other room five, plus a seat for each Odd whose room it is and one spare.
+It takes the rooms from the labelled `--need-room` flags (`bugbounty/gen_dorm.py`
+passes the office config's map) or else the default map. `gen_dorm.py` runs it
+before renaming files into place. A desk shared by several seats is built from
+`team-desk` pieces, one prop per seat, so switching off one screen takes one
+seat: the floor makes one switch per prop.
 
 Everything except `load.ts` and the renderer is browser-safe.

@@ -1,9 +1,11 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The help Setup gives when the test notification did not show: each
 // system's own steps, in the app and out, with Open it only where the office
 // can open a settings page, and what a browser's own notifications need.
 // NotifyHelp.svelte is compiled and rendered on the server, as the page would
 // show it. Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -78,7 +80,7 @@ test("the Mac's and Windows's steps are the ones Setup gave before", () => {
 test('Linux out of the app keeps the notify-send line', () => {
   assert.deepEqual(texts({ system: 'linux', app: false }), [
     CHECK,
-    'Oddboro sends them with notify-send, so your desktop needs a notification service. GNOME, KDE and most desktops have one built in.',
+    `${PRODUCT_NAME} sends them with notify-send, so your desktop needs a notification service. GNOME, KDE and most desktops have one built in.`,
     'Send another test'
   ]);
 });

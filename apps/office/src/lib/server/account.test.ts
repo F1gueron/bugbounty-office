@@ -1,9 +1,11 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The New Altitude sign-in, end to end against a fake New Altitude
 // (`fake-new-altitude.ts`): routes through the server's real `handle`, the
 // callback page, the live line and the page's data, over the office's own
 // database in a throwaway folder. The secret store is a Map. Run with
 // `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -162,7 +164,7 @@ async function signIn(): Promise<void> {
   assert.equal(done.title, 'Signed in');
 }
 
-const OLD = 'This sign-in link is old. Start it again from Oddboro.';
+const OLD = `This sign-in link is old. Start it again from ${PRODUCT_NAME}.`;
 const failed = (message: string): Loaded => ({ ok: false, title: 'Not signed in', message });
 
 type Blob = {
@@ -395,7 +397,7 @@ test('New Altitude unreachable for who signed in: the callback signs out and lea
   }
   assert.deepEqual(
     page,
-    failed('New Altitude did not finish the sign-in. Try Sign in again from Oddboro.')
+    failed(`New Altitude did not finish the sign-in. Try Sign in again from ${PRODUCT_NAME}.`)
   );
   // The tokens the code bought are ended at New Altitude and gone here.
   assert.equal(revokes(), ended + 1);

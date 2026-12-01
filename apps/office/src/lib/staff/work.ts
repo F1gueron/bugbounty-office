@@ -1,7 +1,9 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // A staffer's work in progress, as the office tools track it and the page
 // shows it: a job, a follow-up (an approved ask, a rework, an answer, a
 // pick-up after a task or a colleague, work handed over) or a draft. Safe to
 // import in the browser.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import type { FollowUpKind } from '@oddboro/ledger';
 
 export type { Work, WorkAbout } from '@oddboro/ledger/run-registry';
@@ -96,7 +98,7 @@ export const OFFICE_TOOL_WORDS: Record<string, string> = {
   leave_office: 'Asking you to let it leave',
   withdraw: 'Taking things off your desk',
   my_pokes: 'Checking its pokes',
-  oddboro_update: 'Checking Oddboro updates',
+  oddboro_update: `Checking ${PRODUCT_NAME} updates`,
   office_report: 'Reading the office report',
   poke_owner: 'Setting a poke for you',
   propose_goal: 'Proposing a goal',

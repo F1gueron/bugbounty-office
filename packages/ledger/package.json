@@ -21,6 +21,7 @@
     "./secrets": "./src/secrets.ts",
     "./env": "./src/env.ts",
     "./errors": "./src/errors.ts",
+    "./product": "./src/product.ts",
     "./home": "./src/home.ts",
     "./local-db": "./src/local-db.ts",
     "./office-backup": "./src/office-backup.ts",

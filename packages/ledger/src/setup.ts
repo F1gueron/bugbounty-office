@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Sets up an office on this computer (a Mac, Linux or Windows) and opens it in the
 // browser, where the owner meets it. Asks nothing: it checks the computer, starts the office (now and at
 // every login) and opens it at its best address. The office keeps its own
@@ -14,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { checkDatabase, checkMachine, type Check } from './checks.ts';
 import { OFFICE_LOG, openUrl, restartService, serviceInstalled } from './platform.ts';
 import { ENV_FILE, readEnv } from './env.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { OFFICE_PORT, OFFICE_URL } from './home.ts';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -49,7 +51,7 @@ const npm = (npmArgs: string[]) => {
 // ---------------------------------------------------------------------------
 
 console.log(
-  `\n${bold('Oddboro setup')}${CHECK_ONLY ? dim('  checking only, nothing changes') : ''}\n`
+  `\n${bold(`${PRODUCT_NAME} setup`)}${CHECK_ONLY ? dim('  checking only, nothing changes') : ''}\n`
 );
 
 // The browser fixes a missing Claude Code or sign-in, and the office no longer

@@ -1,12 +1,16 @@
-// The pane has its tabs, Odds, Office, Projects (in Advanced mode only) and
-// Setup, and windows that open over them: hires, files, and reports opened
-// from a staffer's chat once they have left the desk. Odds holds the desk and
-// every Odd; Office holds goals, the layout, usage, lessons, the ledger and
-// services, each a section that folds open in place; Projects fills its tab.
+// Modified for bugbounty-office: see MODIFICATIONS.md.
+// The pane has its tabs, Odds, Office, Targets, Projects (in Advanced mode
+// only) and Setup, and windows that open over them: hires, files, and reports
+// opened from a staffer's chat once they have left the desk. Odds holds the
+// desk and every Odd; Office holds goals, the layout, usage, lessons, the
+// ledger and services, each a section that folds open in place; Targets holds
+// every bug-bounty program, a figure's tap opening its card; Projects fills its
+// tab.
 // Every open window stays mounted, so a drawing keeps going and a half-read
 // file keeps its place while the owner works in another. Closing one with
 // unsaved edits, or one still drawing, waits for the owner to say so.
 import type { HireProposal } from '@oddboro/ledger';
+import type { LiveHunts } from '../floor/targets.ts';
 
 export type FileRef = { staff: string; path: string; readOnly?: boolean };
 export type ReportRef = { id: number; staff: string; title: string };
@@ -15,13 +19,48 @@ export type HireFrom = { askId: number; staff: string; proposal: HireProposal };
 export type LessonsFilter = 'about' | 'all' | { staff: string };
 /** A session to open in Projects. `n` bumps on every ask, so asking again for the same session still brings it up. */
 export type ProjectAsk = { sessionId?: string; n: number };
+/**
+ * A target whose card to open on the Targets tab, from its figure on the floor.
+ * `n` bumps on every ask, so tapping the same figure again still brings it up.
+ */
+export type TargetAsk = { handle?: string; n: number };
+/**
+ * Who is hacking now, as the page last heard it (GET /api/targets/live). The
+ * page asks once for the floor's figures and the Targets tab alike. `known` is
+ * false until the first answer and after a read that failed: `live` then
+ * still holds the last answer, and `why` says what went wrong, if anything did.
+ */
+export type Hunting = { live: LiveHunts; known: boolean; why?: string };
+
+/**
+ * Who is hacking, from an answer of GET /api/targets/live. The route answers
+ * a failed detector run with nobody live and the reason (`error`). That is not
+ * knowing, which is not nobody hacking, so the last answer stands.
+ */
+export function heard(answer: unknown, last: Hunting): Hunting {
+  const a: { live?: unknown; error?: unknown; stale?: unknown } =
+    answer && typeof answer === 'object' ? answer : {};
+  const list =
+    a.live && typeof a.live === 'object' && !Array.isArray(a.live) ? (a.live as LiveHunts) : null;
+  if (a.error === undefined && list) return { live: list, known: true };
+  const why =
+    typeof a.error === 'string' ? a.error : 'The office answered without a list of hunts.';
+  // A failed run inside the route's grace still carries its last good map (stale), and past the
+  // grace the route answers nobody. The Targets tab shows that map; the page moves the figures
+  // only on an answer it knows, so they stay where they were until the detector answers again.
+  // Either way this is not knowing, so known stays false and the Hack button keeps refusing:
+  // whether a program already has a hunt on it cannot be checked.
+  if (list && a.error !== undefined) return { live: list, known: false, why };
+  return { live: last.live, known: false, why };
+}
+
 export type Win =
   | { id: string; kind: 'hire'; from?: HireFrom }
   | { id: string; kind: 'file'; file: FileRef }
   | { id: string; kind: 'report'; report: ReportRef };
 
 /** The tabs at the top of the pane. Projects shows only in Advanced mode. */
-export type Tab = 'odds' | 'office' | 'projects' | 'setup';
+export type Tab = 'odds' | 'office' | 'targets' | 'projects' | 'setup';
 
 export const wins = $state<{
   list: Win[];
@@ -84,13 +123,16 @@ export const folds = $state<{
   lessons: LessonsFilter;
   /** The session the Projects tab opens on. */
   project: ProjectAsk;
+  /** The target whose card the Targets tab opens. */
+  target: TargetAsk;
 }>({
   open: Object.fromEntries(FOLDS.map((f) => [f, OPEN_AT_FIRST.includes(f)])) as Record<
     Fold,
     boolean
   >,
   lessons: 'about',
-  project: { n: 0 }
+  project: { n: 0 },
+  target: { n: 0 }
 });
 
 /** Read which sections this viewer left open. The page calls it once, as it mounts. */
@@ -146,6 +188,12 @@ export function openProject(sessionId?: string): void {
   if (!advanced.on) return;
   folds.project = { sessionId, n: folds.project.n + 1 };
   showTab('projects');
+}
+
+/** The Targets tab, on that target's card when one is named. */
+export function openTarget(handle?: string): void {
+  folds.target = { handle, n: folds.target.n + 1 };
+  showTab('targets');
 }
 
 /** The Lessons section, on that filter. */

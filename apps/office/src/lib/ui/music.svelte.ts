@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The office's music player: one player for the whole page, so the controls can
 // sit in the start panel or on the folded plate without the track restarting.
 // Tracks play in a random order, never one of the last few again. A loved track
@@ -5,7 +6,10 @@
 // all of them. A new owner's first visit opens on "Good Morning, Neighbor".
 // After that the music plays on each visit if the owner left it on. A browser
 // keeps a page quiet until the visitor clicks or types, so a play the browser
-// refuses waits for that. Every choice here is remembered per viewer.
+// refuses waits for that. Every choice here is remembered per viewer. With no
+// track at all, as in a fork without Oddboro's music (tracks.ts), the songs'
+// controls do nothing and no file is asked for: the player says how to add
+// music, and focus noise plays as ever.
 //
 // The player also offers focus noise: a soft pink noise loop in place of the
 // songs. The owner switches between the two from the menu on the player's
@@ -15,6 +19,9 @@
 // over. Its audio context exists only once the owner plays the noise, and it
 // is suspended whenever the noise stops.
 import { FOCUS_NOISE, OPENING, TRACKS, trackSrc } from './tracks.ts';
+
+/** Whether there is a song to play. Without one, only focus noise plays. */
+export const HAS_SONGS = TRACKS.length > 0;
 
 const ON = 'oddboro.music';
 const VOLUME = 'oddboro.volume';
@@ -113,8 +120,12 @@ function choose(on: boolean): void {
 export const titleOf = (id: string | undefined): string | undefined =>
   TRACKS.find((t) => t.id === id)?.title;
 
-/** The next track: random, weighted to the loved, skipping the passed and the last few played. */
-function pick(): string {
+/**
+ * The next track: random, weighted to the loved, skipping the passed and the
+ * last few played. None when there is no track.
+ */
+function pick(): string | undefined {
+  if (!HAS_SONGS) return undefined;
   let pool = TRACKS.map((t) => t.id).filter((id) => !music.passed.includes(id));
   if (!pool.length) pool = TRACKS.map((t) => t.id);
   const recent = new Set([...history, music.current].slice(-Math.min(5, pool.length - 1)));
@@ -124,19 +135,25 @@ function pick(): string {
   return weighted[Math.floor(Math.random() * weighted.length)];
 }
 
+/**
+ * Puts a track in the player. An id that is no track puts nothing, so no
+ * missing file is asked for.
+ */
 function show(id: string, a: HTMLAudioElement): void {
+  const track = TRACKS.find((t) => t.id === id);
+  if (!track) return;
   music.current = id;
-  a.src = trackSrc(id);
+  a.src = track.src;
   if ('mediaSession' in navigator)
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: titleOf(id),
-      artist: 'Oddboro'
+      title: track.title,
+      artist: track.artist ?? ''
     });
 }
 
-function load(id: string): void {
+function load(id: string | undefined): void {
   const a = music.audio;
-  if (!a) return;
+  if (!a || !id || !trackSrc(id)) return;
   if (music.current && music.current !== id) history.push(music.current);
   if (history.length > 50) history.shift();
   show(id, a);
@@ -150,6 +167,8 @@ function play(): void {
   const a = music.audio;
   if (!a) return;
   if (!music.current) load(pick());
+  // No track to play: the player says how to add music instead.
+  if (!music.current) return;
   a.volume = music.volume;
   void a.play().then(
     () => (music.playing = true),
@@ -266,6 +285,8 @@ export function togglePlay(): void {
     choose(false);
     return;
   }
+  // Nothing to play: no song, and focus noise is off. The owner's word stays as it was.
+  if (!music.focus && !HAS_SONGS) return;
   choose(true);
   if (music.volume === 0) setVolume(lastVolume);
   play();
@@ -273,7 +294,7 @@ export function togglePlay(): void {
 
 /** A new random track, playing. */
 export function next(): void {
-  if (music.focus) return;
+  if (music.focus || !HAS_SONGS) return;
   load(pick());
   choose(true);
   play();
@@ -281,7 +302,7 @@ export function next(): void {
 
 /** The start of this track, or the one before it if this one only just began. */
 export function back(): void {
-  if (music.focus) return;
+  if (music.focus || !HAS_SONGS) return;
   const a = music.audio;
   if (!a) return;
   const before = history.pop();

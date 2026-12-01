@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The office's weather: the setting in .env, MET Norway's forecast read for
 // the current hour, one cache that honours Expires and If-Modified-Since,
 // and the route Setup and the page use. Run with `npm test -w @oddboro/office`.
@@ -8,6 +9,7 @@ import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import type { WeatherChange, WeatherSetting, WeatherView } from '../weather.ts';
 import { makeZip } from './zip-harness.ts';
+import { USER_AGENT } from './postal-codes.ts';
 
 // The office's settings file for this test alone, named before anything reads it.
 const ENV = join(mkdtempSync(join(tmpdir(), 'oddboro-weather-')), '.env');
@@ -115,7 +117,7 @@ test('one answer serves every ask until it expires, then the office asks if it c
     'https://api.met.no/weatherapi/locationforecast/2.0/compact'
   );
   assert.equal(sent[0].url.search, '?lat=47.6&lon=-122.3');
-  assert.match(sent[0].headers['User-Agent'], /^Oddboro\/\S+ https:\/\/oddboro\.com$/);
+  assert.equal(sent[0].headers['User-Agent'], USER_AGENT);
   assert.equal(sent[0].headers['Accept-Encoding'], 'gzip');
   assert.equal(sent[0].headers['If-Modified-Since'], undefined);
   assert.equal(first.report?.symbol, 'cloudy');

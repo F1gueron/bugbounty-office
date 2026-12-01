@@ -1,7 +1,9 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // What Setup says when the owner did not see the test notification: each
 // system's own steps, in the app and out of it, and what a browser's own
-// notifications need on each system. A type import only, so the page can
-// load it.
+// notifications need on each system. A type import and the product's name
+// only, so the page can load it.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import type { System } from '@oddboro/ledger/platform';
 
 /** One step. `open` gets an Open it button, `test` is Send another test. */
@@ -40,7 +42,7 @@ const HELP: Record<System, { app: NotifyStep[]; repo: NotifyStep[] }> = {
     repo: [
       { text: CHECK },
       {
-        text: 'Oddboro sends them with notify-send, so your desktop needs a notification service. GNOME, KDE and most desktops have one built in.'
+        text: `${PRODUCT_NAME} sends them with notify-send, so your desktop needs a notification service. GNOME, KDE and most desktops have one built in.`
       }
     ]
   },

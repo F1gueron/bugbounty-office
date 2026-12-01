@@ -1,0 +1,35 @@
+# The head of a bed for the DORMITORY: walnut headboard, pillow and sheet. The
+# blanket is its own sprite (bed-blanket) on the tile in front, because a sprite
+# two tiles deep paints by its LOWER row and so covered whoever lay on it. Split,
+# the head paints under the sleeper and the blanket over their legs: an Odd sits
+# up in bed with the covers on. Drawn for the bug-bounty office.
+sprite bed
+size 16 20
+layer object
+footprint 1 1
+origin 0 4
+zbias -1
+tag bed rest
+spot pillow 0 0 down rest sit
+
+frame default
+..kkkkkkkkkkkk..
+.kwwwwwwwwwwwwk.
+.kwWWWWWWWWWWWk.
+.kW33333333333k.
+kkkkkkkkkkkkkkkk
+kPPPPPPPPPPPPPqk
+kP===========qqk
+kP===========qqk
+kP===========qqk
+kPqqqqqqqqqqqqqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk
+kPPPPPPPPPPPPPqk

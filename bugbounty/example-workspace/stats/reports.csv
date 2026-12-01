@@ -1,0 +1,4 @@
+program,state,substate,bounty
+example-alpha,closed,resolved,100
+example-alpha,closed,duplicate,
+example-bravo,open,needs-more-info,

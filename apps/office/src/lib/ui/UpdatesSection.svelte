@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import { clockTime } from '@oddboro/ledger/time';
   import { call, type ApiUrl } from './api.ts';
   import UpdateReady, { type UpdateStatus } from './UpdateReady.svelte';
@@ -79,7 +81,7 @@
   {:else}
     <p class="text-xs text-muted">
       {update.current === 'development'
-        ? 'This is a development build. Only the Oddboro app updates itself.'
+        ? `This is a development build of ${PRODUCT_NAME}. It never updates itself.`
         : `This is Oddboro ${update.current}. An update installs only when you say.`}
     </p>
     {#if update.ready}

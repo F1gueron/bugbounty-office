@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // What differs between operating systems, in one place: where logs go, how a
 // page or a file opens, how a login service runs, and the environment a host
 // program gets inside an AppImage. Each system gets one entry in the tables
@@ -8,6 +9,7 @@
 import { execFile, execFileSync, spawn, type ExecFileException } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { PRODUCT_NAME } from './product.ts';
 import { delimiter, join, resolve, sep } from 'node:path';
 
 export type System = 'mac' | 'linux' | 'windows';
@@ -543,7 +545,7 @@ export function launchdPlist(s: Service): string {
 export function systemdUnit(s: Service): string {
   const lines = [
     '[Unit]',
-    `Description=Oddboro (${s.label})`,
+    `Description=${PRODUCT_NAME} (${s.label})`,
     'After=graphical-session.target',
     '',
     '[Service]',

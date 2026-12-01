@@ -1,10 +1,14 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Draws Oddboro's mark, the glowing pixel O (its grid is in src/mark.ts), and
 // writes these files from it:
 //
 //   apps/site/static/logo.png             the site's favicon, header and footer
-//   apps/office/static/logo.png           the office's favicon
 //   apps/desktop/branding/google-oauth-logo.png   the logo on Google's sign-in screen
 //   apps/desktop/src-tauri/icons/         the app's icons, and the menu bar's template
+//
+// All three are Oddboro's, kept as Oddboro made them. The office's favicon is
+// not Oddboro's mark: this fork draws its own, from mark/office.px, with
+// scripts/office-mark.ts.
 //
 // Every size draws the grid below with whole pixels, so no edge blurs. Run it on
 // a Mac (iconutil makes the .icns): npm run mark -w @oddboro/sprites
@@ -144,9 +148,7 @@ function write(path: string, bytes: Uint8Array): void {
 if (process.platform !== 'darwin')
   throw new Error('Run this on a Mac: it needs iconutil for the .icns.');
 
-const logo = encodePng(square(256, 14));
-write('apps/site/static/logo.png', logo);
-write('apps/office/static/logo.png', logo);
+write('apps/site/static/logo.png', encodePng(square(256, 14)));
 // Google asks for a square 120 by 120 logo, under 1 MB.
 write('apps/desktop/branding/google-oauth-logo.png', encodePng(square(120, 6)));
 

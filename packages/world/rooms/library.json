@@ -107,6 +107,18 @@
       "at": [12, 8]
     },
     {
+      "sprite": "library-chair",
+      "at": [2, 7]
+    },
+    {
+      "sprite": "library-table",
+      "at": [1, 8]
+    },
+    {
+      "sprite": "library-bankers-lamp",
+      "at": [3, 8]
+    },
+    {
       "sprite": "floor-lamp",
       "at": [1, 6]
     },

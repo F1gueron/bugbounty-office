@@ -1,23 +1,29 @@
 {
   "id": "main-street",
   "name": "Main Street",
-  "grounds": { "room": "grounds-main-street", "margin": [28, 14, 28, 10] },
+  "grounds": { "room": "grounds-main-street-alt", "margin": [28, 14, 28, 10] },
   "halls": [
     {
-      "at": [1, 21],
+      "at": [17, 21],
       "size": [62, 5],
       "floor": "oak",
       "wall": "wall-plaster"
     },
     {
-      "at": [58, 21],
+      "at": [74, 21],
       "size": [5, 19],
       "floor": "oak",
       "wall": "wall-plaster"
     },
     {
-      "at": [1, 35],
+      "at": [17, 35],
       "size": [62, 6],
+      "floor": "oak",
+      "wall": "wall-brick"
+    },
+    {
+      "at": [1, 40],
+      "size": [16, 1],
       "floor": "oak",
       "wall": "wall-brick"
     }
@@ -25,103 +31,117 @@
   "rooms": [
     {
       "room": "owner-office",
-      "at": [27, 2],
+      "at": [43, 2],
       "label": "Your office"
     },
     {
       "room": "workspace",
-      "at": [2, 10]
+      "at": [18, 10],
+      "label": "SEARCH"
     },
     {
       "room": "lobby",
-      "at": [19, 11]
+      "at": [35, 11]
     },
     {
       "room": "mail-room",
-      "at": [34, 12]
+      "at": [50, 12],
+      "label": "REPORTS"
     },
     {
       "room": "workspace-east",
-      "at": [45, 10],
+      "at": [61, 10],
       "label": "Workspace East"
     },
     {
       "room": "break-room",
-      "at": [2, 26]
+      "at": [18, 26]
     },
     {
       "room": "kitchen",
-      "at": [15, 26]
+      "at": [31, 26]
     },
     {
       "room": "library",
-      "at": [28, 25]
+      "at": [44, 25],
+      "label": "VERIFY"
     },
     {
-      "room": "gym",
-      "at": [43, 26]
+      "room": "nmi-office",
+      "at": [59, 26],
+      "label": "NEEDS MORE INFO"
     },
     {
       "room": "front-door",
-      "at": [31, 40]
+      "at": [47, 40]
     },
     {
       "room": "street",
-      "at": [0, 41]
+      "at": [16, 41]
+    },
+    {
+      "room": "dormitory",
+      "at": [9, 10],
+      "label": "DORMITORY"
+    },
+    {
+      "room": "dormitory",
+      "at": [1, 10],
+      "label": "DORMITORY"
     }
   ],
   "props": [
     {
       "sprite": "plant-tall",
-      "at": [3, 22]
+      "at": [19, 22]
     },
     {
       "sprite": "floor-lamp",
-      "at": [21, 22]
+      "at": [37, 22]
     },
     {
       "sprite": "plant-fern",
-      "at": [24, 22]
+      "at": [40, 22]
     },
     {
       "sprite": "plant-small",
-      "at": [32, 22]
+      "at": [48, 22]
     },
     {
       "sprite": "floor-lamp",
-      "at": [49, 22]
+      "at": [65, 22]
     },
     {
       "sprite": "plant-tall",
-      "at": [52, 22]
+      "at": [68, 22]
     },
     {
       "sprite": "plant-fern",
-      "at": [61, 22]
+      "at": [77, 22]
     },
     {
       "sprite": "plant-small",
-      "at": [61, 30]
+      "at": [77, 30]
     },
     {
       "sprite": "plant-tall",
-      "at": [3, 38]
+      "at": [19, 38]
     },
     {
       "sprite": "floor-lamp",
-      "at": [14, 38]
+      "at": [30, 38]
     },
     {
       "sprite": "plant-fern",
-      "at": [27, 38]
+      "at": [43, 38]
     },
     {
       "sprite": "floor-lamp",
-      "at": [42, 38]
+      "at": [58, 38]
     },
     {
       "sprite": "plant-tall",
-      "at": [56, 38]
+      "at": [72, 38]
     }
   ]
 }

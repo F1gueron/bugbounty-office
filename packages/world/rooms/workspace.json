@@ -85,6 +85,80 @@
       "variant": "sage"
     },
     {
+      "sprite": "team-desk-end",
+      "at": [2, 7]
+    },
+    {
+      "sprite": "team-desk",
+      "at": [3, 7]
+    },
+    {
+      "sprite": "team-desk",
+      "at": [4, 7]
+    },
+    {
+      "sprite": "team-desk-end",
+      "at": [5, 7],
+      "frame": "right"
+    },
+    {
+      "sprite": "chair",
+      "at": [2, 8],
+      "variant": "rust"
+    },
+    {
+      "sprite": "chair",
+      "at": [3, 8]
+    },
+    {
+      "sprite": "chair",
+      "at": [4, 8],
+      "variant": "sage"
+    },
+    {
+      "sprite": "chair",
+      "at": [5, 8]
+    },
+    {
+      "sprite": "team-desk-end",
+      "at": [12, 7],
+      "variant": "walnut"
+    },
+    {
+      "sprite": "team-desk",
+      "at": [13, 7],
+      "variant": "walnut"
+    },
+    {
+      "sprite": "team-desk",
+      "at": [14, 7],
+      "variant": "walnut"
+    },
+    {
+      "sprite": "team-desk-end",
+      "at": [15, 7],
+      "variant": "walnut",
+      "frame": "right"
+    },
+    {
+      "sprite": "chair",
+      "at": [12, 8]
+    },
+    {
+      "sprite": "chair",
+      "at": [13, 8],
+      "variant": "sage"
+    },
+    {
+      "sprite": "chair",
+      "at": [14, 8]
+    },
+    {
+      "sprite": "chair",
+      "at": [15, 8],
+      "variant": "rust"
+    },
+    {
       "sprite": "bookshelf",
       "at": [12, 3]
     },

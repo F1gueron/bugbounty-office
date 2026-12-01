@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import { answerDiagnostics, diagnostics, shown } from './diagnostics.svelte.ts';
 
   // The Setup tab's Diagnostics section: the one place the owner turns
@@ -9,6 +11,9 @@
   let busy = $state(false);
   let problem = $state('');
   const on = $derived(diagnostics.answer === 'yes');
+  // New Altitude's relay only when the address is New Altitude's: a build from
+  // source such as this fork sends to the Sentry ODDBORO_DIAGNOSTICS_DSN names.
+  const to = $derived(diagnostics.account ? 'New Altitude' : 'your own Sentry');
 
   async function flip() {
     busy = true;
@@ -41,7 +46,7 @@
       disabled={busy}
       onclick={flip}
     >
-      <span class="min-w-0 flex-1 text-ink">Send error and tracing reports to New Altitude</span>
+      <span class="min-w-0 flex-1 text-ink">Send error and tracing reports to {to}</span>
       <span
         class="flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 {on
           ? 'justify-end bg-sea'
@@ -52,8 +57,8 @@
       </span>
     </button>
     <p id="diagnostics-sent" class="text-xs leading-relaxed text-muted">
-      When something breaks, Oddboro can send New Altitude a report: what failed, where in the code,
-      and how long it took.
+      When something breaks, {PRODUCT_NAME} can send {to} a report: what failed, where in the code, and
+      how long it took.
       {#if diagnostics.account}
         Reports go with your New Altitude sign-in: New Altitude checks it, then passes the report on
         without it, so Sentry never learns your account.
@@ -64,7 +69,7 @@
         class="text-sea underline underline-offset-2"
         href="https://oddboro.com/privacy"
         target="_blank"
-        rel="noreferrer">What is sent</a
+        rel="noreferrer">What is sent, on Oddboro's privacy page</a
       >
     </p>
   {/if}

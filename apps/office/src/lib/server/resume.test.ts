@@ -1,6 +1,8 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // What a resumed chat session is told about its instructions. Run with
 // `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -48,9 +50,12 @@ test('a changed section is sent in full, and the unchanged ones are not', () => 
 
 test('the time changing is not an update, and a sent section carries the time now', () => {
   assert.doesNotMatch(catchUp(now(), now(), 'Wednesday'), /updated your instructions/);
-  const how = `- Oddboro updates at 2:00 AM. It is ${NOW} now.`;
+  const how = `- ${PRODUCT_NAME} updates at 2:00 AM. It is ${NOW} now.`;
   const update = catchUp(now(), now(desk, office('- None yet.', how)), 'Wednesday, 1:40 AM');
-  assert.match(update, /Oddboro updates at 2:00 AM\. It is Wednesday, 1:40 AM now\./);
+  assert.ok(
+    update.includes(`${PRODUCT_NAME} updates at 2:00 AM. It is Wednesday, 1:40 AM now.`),
+    update
+  );
   assert.doesNotMatch(update, /\{now\}/);
 });
 

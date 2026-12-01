@@ -1,3 +1,5 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
+
 # apps/site
 
 The public site for Oddboro, at https://oddboro.com. SvelteKit with Svelte 5 runes,
@@ -211,12 +213,9 @@ the stage's edge are kept inside it with their tails still over the head. By
 day the lamps beat is the same crossfade with nothing to light, and its caption
 reads "Doors open." instead of "Lights on."; every other beat is the same.
 
-The Unmute button in the stage's top corner plays "Good Morning, Neighbor",
-the song the office opens a new owner's first visit with. The page is silent
-until the visitor presses it, and pressing it after the build ended plays the
-build again with the song. `static/audio/good-morning-neighbor.m4a` is a copy
-of the office's file (`apps/office/static/audio/`); LICENSE-ASSETS covers both
-folders.
+This fork ships none of Oddboro's audio (LICENSE-ASSETS keeps it out of the
+Apache license), so the stage has no Unmute button and plays no song: the page
+is silent.
 
 ## Motion rules
 

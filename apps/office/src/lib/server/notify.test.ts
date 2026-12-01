@@ -1,6 +1,8 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // A failed notification is one log line, and notify-send gets the host's
 // libraries. Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { mock, test } from 'node:test';
 
 delete process.env.ODDBORO_APP;
@@ -44,18 +46,13 @@ test('a notification uses the host environment, and a failure is one log line', 
     errors.push(args.map(String).join(' '));
   });
 
-  const shown = notifyMac('Oddboro', message);
+  const shown = notifyMac(PRODUCT_NAME, message);
   const sent = calls.at(-1);
   assert.ok(sent, 'the system notifier was started');
   if (SYSTEM === 'linux') {
     assert.equal(sent.cmd, 'notify-send');
-    assert.deepEqual(sent.args, [
-      '--app-name=Oddboro',
-      '--hint=string:desktop-entry:oddboro',
-      '--',
-      'Oddboro',
-      message
-    ]);
+    // Named as this office, never as Oddboro's app.
+    assert.deepEqual(sent.args, [`--app-name=${PRODUCT_NAME}`, '--', PRODUCT_NAME, message]);
   }
   const host = hostEnv();
   assert.equal(sent.env?.LD_LIBRARY_PATH, host.LD_LIBRARY_PATH);
@@ -65,7 +62,7 @@ test('a notification uses the host environment, and a failure is one log line', 
   assert.equal(await shown, true);
   assert.deepEqual(errors, []);
 
-  const missed = notifyMac('Oddboro', message);
+  const missed = notifyMac(PRODUCT_NAME, message);
   const failed = calls.at(-1);
   assert.ok(failed);
   failed.done(

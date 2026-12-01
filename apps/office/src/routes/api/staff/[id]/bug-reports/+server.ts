@@ -1,6 +1,8 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Only the owner's page can POST. The destination is fixed, and the reviewed
 // text travels on stdin so it never appears in the process list.
 import { error, json } from '@sveltejs/kit';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { probe } from '@oddboro/ledger/platform';
 import { BODY_LIMIT, BUG_REPO, ISSUES, TITLE_LIMIT } from '#lib/bug-report.ts';
 import { cleanEnv } from '#lib/server/claude.ts';
@@ -65,7 +67,7 @@ export const POST: RequestHandler = async ({ request, params }) => {
       'GitHub CLI could not confirm a new issue. Check the issue list before filing again.'
     );
   try {
-    sayInChat(params.id, `Filed [Oddboro issue #${number}](${ISSUES}/${number}).`);
+    sayInChat(params.id, `Filed [${PRODUCT_NAME} issue #${number}](${ISSUES}/${number}).`);
   } catch {
     // GitHub already created the issue. Return its link even if the disk is full.
     return json({ number, saved: false }, { status: 201 });

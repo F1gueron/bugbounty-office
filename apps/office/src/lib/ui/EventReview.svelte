@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   // One Google Calendar event an Odd's call would make or change (a `call`
   // ask whose call carries `event`), reviewed on the Desk the way Google
   // Calendar's own editor works. On top, who wants it and why. Then a
@@ -613,7 +615,7 @@
               </div>
               {#if addOn.uri}<div class="truncate text-xs text-muted">{addOn.uri}</div>{/if}
               <p class="text-xs text-faint">
-                It comes from an add-on, which Oddboro keeps as it is.
+                It comes from an add-on, which {PRODUCT_NAME} keeps as it is.
               </p>
             {:else if f.meet}
               <div class="flex h-8 min-w-0 items-center gap-2">
@@ -641,7 +643,7 @@
             {/if}
             {#if !addOn}
               <p class="text-[11px] leading-snug text-faint">
-                Zoom links come from Zoom's own add-on, which Oddboro cannot start; add one in
+                Zoom links come from Zoom's own add-on, which {PRODUCT_NAME} cannot start; add one in
                 Google Calendar.
               </p>
             {/if}

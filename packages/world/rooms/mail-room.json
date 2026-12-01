@@ -37,8 +37,36 @@
       "at": [4, 3]
     },
     {
-      "sprite": "mail-sort-table",
+      "sprite": "chair-front",
       "at": [4, 5]
+    },
+    {
+      "sprite": "chair-front",
+      "at": [5, 5],
+      "variant": "rust"
+    },
+    {
+      "sprite": "chair-front",
+      "at": [6, 5],
+      "variant": "sage"
+    },
+    {
+      "sprite": "mail-sort-island",
+      "at": [4, 6]
+    },
+    {
+      "sprite": "chair",
+      "at": [4, 7],
+      "variant": "sage"
+    },
+    {
+      "sprite": "chair",
+      "at": [5, 7]
+    },
+    {
+      "sprite": "chair",
+      "at": [6, 7],
+      "variant": "rust"
     },
     {
       "sprite": "mail-cart",
@@ -58,7 +86,7 @@
     },
     {
       "sprite": "mail-parcels",
-      "at": [7, 7]
+      "at": [7, 3]
     },
     {
       "sprite": "plant-fern",

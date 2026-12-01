@@ -1,9 +1,10 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The office's weather: the owner's setting, kept in the office's .env, and
 // one cache of MET Norway's forecast (CC BY 4.0) for every window and the app.
 // Nothing is asked until the owner turns weather on in Setup. The office asks
 // MET Norway only when a page asks it and the last answer has expired, as
 // MET Norway's terms want: never before its Expires time, with
-// If-Modified-Since, gzip, a User-Agent that names Oddboro, and backing off
+// If-Modified-Since, gzip, a User-Agent that names this office, and backing off
 // when it says no. Each answer serves its current hour from the kept series.
 import { ENV_FILE, readEnv, writeEnv } from '@oddboro/ledger/env';
 import { USER_AGENT } from './postal-codes.ts';

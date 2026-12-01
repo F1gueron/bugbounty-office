@@ -1,3 +1,5 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
+
 # The picture: where a change goes
 
 A new kind of thing starts at its one declaration, and the type checker or a
@@ -30,11 +32,11 @@ an app; `ledger` imports `world` and `sprites`, and `world` imports `sprites`.
   its contract with the server is in `apps/desktop/CLAUDE.md`.
 - `apps/site`. The public site, static. It reads `sprites` and `world` only.
 - `scripts`. The lint guards: plain Node, no dependencies.
-- `.github/workflows`. `ci.yml` runs the checks on every pull request, on a
-  Mac, Linux and Windows, unless it changes only the site or the docs;
-  `site.yml` checks those; `app-smoke.yml` installs and smoke-tests the app
-  on pull requests that change it, and by hand; `release.yml` builds the app;
-  `codeql.yml` scans.
+- `bugbounty`. This fork's bug-bounty kit: config, exporter, detector,
+  dormitory generator, example workspace.
+
+This fork runs no CI: Oddboro's `.github/workflows` are not here, so run the
+checks yourself before you open a pull request, as `CONTRIBUTING.md` says.
 
 ## One function per job
 
@@ -191,9 +193,11 @@ change.
 - **A table.** Start at its `pgTable` in `schema.ts`, then run
   `npm run db:generate`. Its row in `LIVE_TABLES` in
   `packages/ledger/src/live-tables.ts` says whether the page hears it, and its
-  trigger goes in a migration by hand. CI's "Migrations match the schema"
-  fails a schema change with no migration, and `live-tables.test.ts` fails a
-  table with no row or a trigger its row does not say.
+  trigger goes in a migration by hand. Oddboro's CI fails a schema change with
+  no migration, and this fork runs none: run `npm run db:generate` again before
+  a pull request, and it writes nothing when every change has its migration.
+  `live-tables.test.ts` fails a table with no row or a trigger its row does
+  not say.
 - **A goal status.** Start at `GOAL_STATUSES` in `schema.ts`. Check-types
   fails at every `Record<GoalStatus, ...>`, `GOAL_IS_LIVE` in `goal-words.ts`
   among them.

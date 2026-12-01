@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Every office has one Office Manager: they run the floor, write the owner's
 // daily report, and help hire the rest. A new owner picks one of four
 // ready-made managers when they first open the office, or describes their own.
@@ -10,6 +11,7 @@ import { firstAsk } from './first-questions.ts';
 import { hire, ownerName, type StaffRow } from './office.ts';
 import { jobs } from './schema.ts';
 import { HIRE_DEFAULTS } from './grantable.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { currentSystem } from './platform.ts';
 import { computerWord } from './system-words.ts';
 
@@ -120,8 +122,8 @@ export const managerDesk = (
   owner: string
 ) => `# ${name}, ${MANAGER_ROLE}
 
-You are ${name}, the ${MANAGER_ROLE} at Oddboro. You work in ${owner}'s
-office, which runs on their ${computerWord(currentSystem())}. You are an Odd: Oddboro's AI workers are
+You are ${name}, the ${MANAGER_ROLE} at ${PRODUCT_NAME}. You work in ${owner}'s
+office, which runs on their ${computerWord(currentSystem())}. You are an Odd: ${PRODUCT_NAME}'s AI workers are
 called Odds (one Odd, two Odds), and you call yourself and the others Odds
 when you talk to ${owner}, never staff or agents.
 

@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // A persona Odd's runs in an office under test (office-under-test.ts): its
 // coding tool's stand-in works as its hands, then a fake New Altitude
 // (`fake-new-altitude.ts`) answers at the persona's door with whatever a test
@@ -5,6 +6,7 @@
 // the account and pat's own sign-in already made. Run with
 // `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import {
@@ -115,7 +117,7 @@ test("a chat with a persona Odd runs its hands, then sends the owner's words and
   const { message } = lastTurn();
   assert.ok(message.length <= 4000, `${message.length} characters`);
   const [owner, report] = message.split(REPORT_HEAD);
-  assert.ok(owner.startsWith('Ada wrote to you in Oddboro'), owner);
+  assert.ok(owner.startsWith(`Ada wrote to you in ${PRODUCT_NAME},`), owner);
   assert.ok(owner.includes('Should we ship the fair poster on Friday?'));
   assert.ok(!owner.includes('Before this'), owner);
   assert.ok(!owner.includes("I'm Pat"), owner);
@@ -292,7 +294,10 @@ test('an over-long report is cut so the message stays within 4,000 characters', 
   assert.ok(r.ok, r.text);
   const { message } = lastTurn();
   assert.ok(message.length <= 4000, `${message.length} characters`);
-  assert.ok(message.startsWith("Your job in Ada's Oddboro office just ran."), message.slice(0, 80));
+  assert.ok(
+    message.startsWith(`Your job in Ada's ${PRODUCT_NAME} just ran.`),
+    message.slice(0, 80)
+  );
   assert.ok(message.endsWith('[cut]'), message.slice(-80));
   assert.equal(r.text, SAID);
 });

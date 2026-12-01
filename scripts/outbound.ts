@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Each call the office's own code makes out of its process by a name
 // `check-outbound.ts` counts (that file lists what it counts and what it does
 // not, such as each AI tool's run in a child process). Hard rule 4 says
@@ -29,7 +30,7 @@ export const OUTBOUND: readonly Outbound[] = [
     calls: 1,
     to: "MET Norway's forecast service (api.met.no).",
     sends:
-      "The place's latitude and longitude rounded to one decimal (about 11 km), and Oddboro's name and version.",
+      "The place's latitude and longitude rounded to one decimal (about 11 km), and this office's name, version and page (its User-Agent, `USER_AGENT` in postal-codes.ts).",
     yes: 'The owner turning weather on in Setup. The office asks only while a page of it is open and seen, and not before the last answer expires; Turn off stops it.'
   },
   {

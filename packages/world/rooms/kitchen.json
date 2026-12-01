@@ -81,37 +81,67 @@
     },
     {
       "sprite": "kitchen-chair",
+      "at": [2, 6]
+    },
+    {
+      "sprite": "kitchen-chair",
+      "at": [3, 6],
+      "variant": "teal"
+    },
+    {
+      "sprite": "kitchen-chair",
       "at": [4, 6]
     },
     {
       "sprite": "kitchen-chair",
       "at": [5, 6],
-      "variant": "teal"
-    },
-    {
-      "sprite": "kitchen-chair",
-      "at": [6, 6]
-    },
-    {
-      "sprite": "kitchen-chair",
-      "at": [7, 6],
       "variant": "rust"
     },
     {
       "sprite": "kitchen-table",
-      "at": [4, 7]
+      "at": [2, 7]
     },
     {
       "sprite": "kitchen-fruit-bowl",
-      "at": [5, 7]
+      "at": [3, 7]
+    },
+    {
+      "sprite": "kitchen-pendant",
+      "at": [2, 7]
     },
     {
       "sprite": "kitchen-pendant",
       "at": [5, 7]
     },
     {
+      "sprite": "kitchen-chair",
+      "at": [8, 6],
+      "variant": "rust"
+    },
+    {
+      "sprite": "kitchen-chair",
+      "at": [9, 6]
+    },
+    {
+      "sprite": "kitchen-chair",
+      "at": [10, 6],
+      "variant": "teal"
+    },
+    {
+      "sprite": "kitchen-chair",
+      "at": [11, 6]
+    },
+    {
+      "sprite": "kitchen-table",
+      "at": [8, 7]
+    },
+    {
       "sprite": "kitchen-pendant",
-      "at": [6, 7]
+      "at": [8, 7]
+    },
+    {
+      "sprite": "kitchen-pendant",
+      "at": [11, 7]
     },
     {
       "sprite": "kitchen-cooler",

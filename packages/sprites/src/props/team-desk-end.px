@@ -1,0 +1,81 @@
+# The end of a long shared desk (see team-desk): a monitor, a keyboard, a
+# drawer unit and a leg. `left` ends a row on its west side and `right` on its
+# east, so a row of seats is one desk with its ends shaded the right way.
+sprite team-desk-end
+size 16 32
+layer object
+footprint 1 1
+origin 0 16
+tag desk work
+spot seat 0 1 up work sit
+light 8 5 24 #63dccf 0.4
+variant walnut o=w O=W 1=3 2=3
+variant ash o=a O=A 1=4 2=4
+
+frame left
+..kkkkkkkkkkkk..
+..k5555555555k..
+..k5gggGGGGG5k..
+..k5GGGGGggG5k..
+..k5GgggGGGG5k..
+..k5GGGGGGgg5k..
+..k5GGggGGGG5k..
+kkk5GGGGGGGG5kkk
+kokM555555555koo
+kokkkkkkkkkkkkoo
+kooooooM5ooooooo
+kooooooM5ooooooo
+koooo555555ooooo
+kooooOOOOOOooooo
+koo5555555555ooo
+koomMmMmMmMmMomo
+koo5555555555o5o
+kooooooooooooooo
+kOOOOOOOOOOOOOOO
+k222222222222222
+kOO2222222222OO2
+kOO2OOmmmmMO2OO2
+kOO2OOOOOOOO2OO2
+kOO2222222222OO2
+kOO2OOmmmmMO2OO2
+kOO2OOOOOOOO2OO2
+kOO2222222222OO2
+kkkkkkkkkkkkkkkk
+.kO1k...........
+.kO1k...........
+.kO1k...........
+.kO1k...........
+
+frame right
+..kkkkkkkkkkkk..
+..k5555555555k..
+..k5GGGGggGG5k..
+..k5ggGGGGGG5k..
+..k5GGGGGggg5k..
+..k5GgggGGGG5k..
+..k5GGGGGGgG5k..
+kkk5GGGGGGGG5kkk
+ookM555555555kOk
+ookkkkkkkkkkkkOk
+oooooooM5oo=q=Ok
+oooooooM5oo===Ok
+ooooo555555q==Ok
+oooooOOOOOOoooOk
+ooo5555555555oOk
+ooomMmMmMmMmMomk
+ooo5555555555o5k
+ooooooooooooooOk
+OOOOOOOOOOOOOO1k
+222222222222221k
+OOO2222222222O1k
+OOO2OOmmmmMO2O1k
+OOO2OOOOOOOO2O1k
+OOO2222222222O1k
+OOO2OOmmmmMO2O1k
+OOO2OOOOOOOO2O1k
+OOO2222222222O1k
+kkkkkkkkkkkkkkkk
+...........kO1k.
+...........kO1k.
+...........kO1k.
+...........kO1k.

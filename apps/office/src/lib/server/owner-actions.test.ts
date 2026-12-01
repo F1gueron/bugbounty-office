@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Every owner route that changes something is declared in OWNER_ACTIONS, each
 // that says it records writes exactly one ledger row of its kind, and each
 // that says it may record writes only the kinds it lists, in every state its
@@ -762,6 +763,8 @@ const UNDRIVEN: Partial<Record<Key, string>> = {
   'PATCH /api/staff/[id]/chat': 'Adds to a reply while it runs, and none runs here.',
   'DELETE /api/staff/[id]/chat': 'Stops a reply while it runs, and none runs here.',
   'POST /api/staff/[id]/bug-reports': "Files on GitHub with the owner's own GitHub CLI.",
+  'POST /api/targets/hack':
+    'Opens a hunt in Terminal on a Mac, and a driver must never send launch: true; targets-hack.test.ts covers its refusals and dry runs.',
   'POST /api/staff/[id]/attachments':
     "Takes the file's bytes with its name in a header, which `request` cannot send; it keeps the file on disk, in no table.",
   'POST /api/project-sessions': 'Talks to a native terminal session over its socket.',

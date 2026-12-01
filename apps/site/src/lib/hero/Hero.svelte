@@ -1,3 +1,4 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
   // The hero: the office goes up on its lot the way it does in the product
   // (chalk, floors, walls, furniture, lamps), the bus brings the Office
@@ -557,28 +558,6 @@
     player.restart();
   }
 
-  // The song the office plays when it welcomes a new owner. Silent until the
-  // visitor asks for it; turning it on after the build ended plays the build
-  // again, so the song and the office go up together.
-  let song = $state<HTMLAudioElement>();
-  let singing = $state(false);
-
-  function toggleSong() {
-    if (!song) return;
-    if (singing) {
-      song.pause();
-      return;
-    }
-    if (song.ended) song.currentTime = 0;
-    song.volume = 0.6;
-    void song.play().then(
-      () => {
-        if (ended) replay();
-      },
-      () => {}
-    );
-  }
-
   onMount(() => {
     reduced = reducedMotion();
     // The column decides the scale; the stage itself is as wide as the art.
@@ -817,36 +796,6 @@
           {/each}
         </div>
 
-        <button
-          type="button"
-          class="sound glass text-ink absolute end-3 top-3 z-10 flex items-center gap-1.5 rounded-full py-1.5 ps-2.5 pe-3 text-xs font-medium"
-          class:on={singing}
-          aria-label={singing ? 'Mute the welcome song' : 'Unmute: play the welcome song'}
-          onclick={toggleSong}
-        >
-          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
-            <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />
-            {#if singing}
-              <path
-                d="M11 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6 6 0 0 1 0 9"
-                stroke="currentColor"
-                stroke-width="1.5"
-                fill="none"
-              />
-            {:else}
-              <path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.5" />
-            {/if}
-          </svg>
-          <span aria-hidden="true">{singing ? 'Mute' : 'Unmute'}</span>
-        </button>
-        <audio
-          bind:this={song}
-          src="/audio/good-morning-neighbor.m4a"
-          preload="none"
-          onplay={() => (singing = true)}
-          onpause={() => (singing = false)}
-        ></audio>
-
         <div bind:this={hud} class="pointer-events-none absolute inset-0" aria-hidden="true">
           {#each walkers as w, i (w.name)}
             <div
@@ -913,16 +862,6 @@
     .scene {
       transform: scale(0.5);
     }
-  }
-  .sound {
-    border: 1px solid var(--color-hairline);
-  }
-  .sound:hover,
-  .sound.on {
-    border-color: var(--color-sea);
-  }
-  .sound.on svg {
-    color: var(--color-sea);
   }
   .scene {
     position: absolute;

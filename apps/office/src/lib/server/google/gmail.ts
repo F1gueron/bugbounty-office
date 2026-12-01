@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The office's own Gmail tools, as an MCP server inside the office process.
 // The gateway reaches it in memory, so the owner's Google token never leaves
 // the office. Gmail's scopes here are gmail.modify, so nothing can be deleted
@@ -8,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   linkFooter,
+  MAIL_FOOTER,
   mailAttachmentPath,
   mailAttachments,
   withFooter,
@@ -756,8 +758,7 @@ export function gmailServer(token: Token, account?: string): McpServer {
   server.registerTool(
     'create_draft',
     {
-      description:
-        'Write a draft in the owner\'s Gmail. Nothing is sent: the draft waits in Drafts. Give thread_id to draft a reply in that thread; the subject then defaults to the thread\'s. The office ends the body with a line "Sent from Oddboro", which the owner may delete: never write it yourself.',
+      description: `Write a draft in the owner's Gmail. Nothing is sent: the draft waits in Drafts. Give thread_id to draft a reply in that thread; the subject then defaults to the thread's. The office ends the body with a line "${MAIL_FOOTER}", which the owner may delete: never write it yourself.`,
       inputSchema: {
         to: z.string().describe('Addresses, separated by commas.'),
         cc: z.string().optional(),

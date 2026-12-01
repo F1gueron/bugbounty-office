@@ -1,7 +1,9 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 import { sentrySvelteKit } from '@sentry/sveltekit/vite';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { readdirSync, statSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +50,31 @@ export function buildOptions(env: NodeJS.ProcessEnv) {
         context ? mapSource(source, context.mapDir) : source
     }
   };
+}
+
+/**
+ * The music files in static/audio/, by name, for the player's tracks
+ * (`lib/ui/tracks.ts` gets them as `__AUDIO_FILES__`): `.m4a` and `.mp3`, no
+ * hidden file, no folder. Read when the office builds or its dev server
+ * starts, so a file added later plays after a restart. New Altitude holds
+ * Oddboro's own tracks (LICENSE-ASSETS) and a fork may ship none: a folder
+ * that is not there is no music, and the player says how to add some.
+ */
+export function audioFiles(dir = fileURLToPath(new URL('./static/audio', import.meta.url))) {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  const isFile = (name: string) => {
+    try {
+      return statSync(path.join(dir, name)).isFile();
+    } catch {
+      return false;
+    }
+  };
+  return names.filter((n) => /^[^./\\][^/\\]*\.(m4a|mp3)$/i.test(n) && isFile(n)).sort();
 }
 
 /** True when a request to Vite's server, or its websocket, comes from this computer. */
@@ -138,7 +165,10 @@ export default defineConfig(({ command }) => ({
     sentrySvelteKit(buildOptions(process.env)),
     sveltekit({ adapter: adapter() })
   ],
-  define: { __SITE_URL__: JSON.stringify(siteUrl()) },
+  define: {
+    __SITE_URL__: JSON.stringify(siteUrl()),
+    __AUDIO_FILES__: JSON.stringify(audioFiles())
+  },
   // The first file picked in Hire must not reload the page while Vite prepares its parser.
   optimizeDeps: { include: ['yaml'] },
   // The office's addresses through Caddy (lib/server/address.ts).

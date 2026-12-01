@@ -1,7 +1,9 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
   import { tick } from 'svelte';
   import {
     back,
+    HAS_SONGS,
     music,
     next,
     seek,
@@ -14,6 +16,7 @@
     togglePlay,
     toggleRepeat
   } from './music.svelte.ts';
+  import { AUDIO_FOLDER } from './tracks.ts';
 
   // The bottom of the start panel. The music player on the start side: its
   // icon, which opens a menu to switch between the soundtrack and focus noise
@@ -24,7 +27,8 @@
   // floor (Auto follows the office's clock, the sun and the moon hold it at
   // midday or at night, for the owner's eyes only), and under it the zoom: Fit
   // shows the whole office in the room the panels leave, and the minus and plus
-  // step a level out or in.
+  // step a level out or in. With no song to play (a fork without Oddboro's
+  // music, tracks.ts), the soundtrack's controls give way to how to add some.
   export type Light = 'auto' | 'day' | 'night';
   type Props = { light: Light; onfit: () => void; onzoom: (dir: 1 | -1) => void };
   let { light = $bindable(), onfit, onzoom }: Props = $props();
@@ -245,104 +249,112 @@
           <span class="font-semibold text-ink"
             ><span class="sr-only">{'Playing '}</span>{title}</span
           >
-        {:else}
+        {:else if HAS_SONGS}
           <span class="text-muted">Music</span>
+        {:else}
+          <span class="text-muted">No music yet</span>
         {/if}
       </span>
     </div>
-    <div class="mt-1 flex items-center justify-between gap-0.5" role="group" aria-label="Player">
-      <button
-        class="ctl"
-        class:on={loved}
-        aria-pressed={loved}
-        aria-label="Love this track"
-        title="Love this track: it comes up more often"
-        disabled={music.focus || !music.current}
-        onclick={toggleLove}
-      >
-        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
-          <path
-            d="M8 13.5S2.5 10.2 2.5 6.3A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.5 1.3c0 3.9-5.5 7.2-5.5 7.2z"
-            fill={loved ? 'currentColor' : 'none'}
-            stroke="currentColor"
-            stroke-width="1.4"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-      <div class="flex items-center gap-0.5">
-        <button class="ctl" aria-label="Back" title="Back" disabled={music.focus} onclick={back}>
-          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
-            <path d="M3 3h2v10H3zM13 3v10L6 8z" fill="currentColor" />
-          </svg>
-        </button>
-        <button
-          class="ctl play"
-          aria-label={`${music.playing ? 'Pause' : 'Play'} ${music.focus ? 'focus noise' : 'the music'}`}
-          title={music.playing ? 'Pause' : 'Play'}
-          onclick={togglePlay}
-        >
-          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
-            {#if music.playing}
-              <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" />
-            {:else}
-              <path d="M5 3l8 5-8 5z" fill="currentColor" />
-            {/if}
-          </svg>
-        </button>
+    {#if !HAS_SONGS && !music.focus}
+      <p class="mt-1 text-[10px] leading-snug text-muted">
+        Add .m4a or .mp3 files to <span class="text-ink">{AUDIO_FOLDER}</span> and restart the office.
+      </p>
+    {:else}
+      <div class="mt-1 flex items-center justify-between gap-0.5" role="group" aria-label="Player">
         <button
           class="ctl"
-          aria-label="Next track"
-          title="Next"
-          disabled={music.focus}
-          onclick={next}
-        >
-          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
-            <path d="M11 3h2v10h-2zM3 3v10l7-5z" fill="currentColor" />
-          </svg>
-        </button>
-        <button
-          class="ctl"
-          class:on={music.repeat}
-          aria-pressed={music.repeat}
-          aria-label="Repeat this track"
-          title="Repeat this track"
-          disabled={music.focus}
-          onclick={toggleRepeat}
+          class:on={loved}
+          aria-pressed={loved}
+          aria-label="Love this track"
+          title="Love this track: it comes up more often"
+          disabled={music.focus || !music.current}
+          onclick={toggleLove}
         >
           <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
             <path
-              d="M2.5 7.5V6A2 2 0 0 1 4.5 4H12M10 2l2 2-2 2M13.5 8.5V10a2 2 0 0 1-2 2H4M6 10l-2 2 2 2"
-              fill="none"
+              d="M8 13.5S2.5 10.2 2.5 6.3A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.5 1.3c0 3.9-5.5 7.2-5.5 7.2z"
+              fill={loved ? 'currentColor' : 'none'}
               stroke="currentColor"
-              stroke-width="1.3"
-              stroke-linecap="round"
+              stroke-width="1.4"
               stroke-linejoin="round"
             />
-            <path d="M7.6 6.6L8.6 6v4" fill="none" stroke="currentColor" stroke-width="1.1" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-0.5">
+          <button class="ctl" aria-label="Back" title="Back" disabled={music.focus} onclick={back}>
+            <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
+              <path d="M3 3h2v10H3zM13 3v10L6 8z" fill="currentColor" />
+            </svg>
+          </button>
+          <button
+            class="ctl play"
+            aria-label={`${music.playing ? 'Pause' : 'Play'} ${music.focus ? 'focus noise' : 'the music'}`}
+            title={music.playing ? 'Pause' : 'Play'}
+            onclick={togglePlay}
+          >
+            <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
+              {#if music.playing}
+                <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" />
+              {:else}
+                <path d="M5 3l8 5-8 5z" fill="currentColor" />
+              {/if}
+            </svg>
+          </button>
+          <button
+            class="ctl"
+            aria-label="Next track"
+            title="Next"
+            disabled={music.focus}
+            onclick={next}
+          >
+            <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
+              <path d="M11 3h2v10h-2zM3 3v10l7-5z" fill="currentColor" />
+            </svg>
+          </button>
+          <button
+            class="ctl"
+            class:on={music.repeat}
+            aria-pressed={music.repeat}
+            aria-label="Repeat this track"
+            title="Repeat this track"
+            disabled={music.focus}
+            onclick={toggleRepeat}
+          >
+            <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
+              <path
+                d="M2.5 7.5V6A2 2 0 0 1 4.5 4H12M10 2l2 2-2 2M13.5 8.5V10a2 2 0 0 1-2 2H4M6 10l-2 2 2 2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path d="M7.6 6.6L8.6 6v4" fill="none" stroke="currentColor" stroke-width="1.1" />
+            </svg>
+          </button>
+        </div>
+        <button
+          class="ctl"
+          class:on={passed}
+          aria-pressed={passed}
+          aria-label="Pass on this track"
+          title="Pass on this track: it stops coming up"
+          disabled={music.focus || !music.current}
+          onclick={togglePass}
+        >
+          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
+            <path
+              d="M5.5 2.5h5.6a1.4 1.4 0 0 1 1.37 1.1l1 4.6a1.4 1.4 0 0 1-1.37 1.7H9.2l.5 2.4a1.3 1.3 0 0 1-2.4.9L5.5 9.5zM2.5 2.5h1.5v7H2.5z"
+              fill={passed ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linejoin="round"
+            />
           </svg>
         </button>
       </div>
-      <button
-        class="ctl"
-        class:on={passed}
-        aria-pressed={passed}
-        aria-label="Pass on this track"
-        title="Pass on this track: it stops coming up"
-        disabled={music.focus || !music.current}
-        onclick={togglePass}
-      >
-        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
-          <path
-            d="M5.5 2.5h5.6a1.4 1.4 0 0 1 1.37 1.1l1 4.6a1.4 1.4 0 0 1-1.37 1.7H9.2l.5 2.4a1.3 1.3 0 0 1-2.4.9L5.5 9.5zM2.5 2.5h1.5v7H2.5z"
-            fill={passed ? 'currentColor' : 'none'}
-            stroke="currentColor"
-            stroke-width="1.3"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-    </div>
+    {/if}
     <div class="mt-1 flex min-w-0 items-center gap-1.5">
       <span class="w-7 shrink-0 text-end text-[10px] text-faint tabular-nums">{clock(time)}</span>
       <label class="sr-only" for="floor-seek">Where in the track</label>

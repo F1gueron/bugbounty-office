@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Running a staffer: each chat message or job run is Claude Code, or Grok, Codex
 // or Gemini for an Odd the owner moved to one (cli.ts), run headless, with the staffer's job
 // description from Postgres added to the system prompt. Server only.
@@ -18,6 +19,7 @@
 // level (the tools the server marks as only reading, `readsOnly`) or at write
 // level (every tool), each through the office's gateway (gateway.ts), which
 // keeps the keys and sign-ins. Hosted servers get a fresh OAuth token per run.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { savedTaskWords } from './chat-delivery.ts';
 import {
   accountOf,
@@ -1656,5 +1658,5 @@ export async function deliverPoke(p: PokeRow): Promise<void> {
     text: p.message,
     poke: true
   });
-  void notifyMac(who?.name ?? 'Oddboro', p.message);
+  void notifyMac(who?.name ?? PRODUCT_NAME, p.message);
 }

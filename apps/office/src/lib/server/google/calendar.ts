@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The calendar for one connected Google account. Each reply keeps Google's
 // time zones, all-day dates and page tokens so an Odd can read the next page.
 // With write, an Odd creates and changes events (`create_event`,
@@ -9,6 +10,7 @@
 // would email anyone besides the owner goes only on the owner's click on
 // their desk (`OWNER_META`): the gateway holds it at any level (`eventHold`),
 // and the tool refuses it from a run.
+import { PRODUCT_NAME, PRODUCT_SITE } from '@oddboro/ledger/product';
 import type { HeldCalendar, HeldEvent } from '@oddboro/ledger';
 import { z } from 'zod';
 import { ruleWords } from '#lib/calendar/rrule.ts';
@@ -197,12 +199,21 @@ export function calendarServer(token: Token, account?: string) {
 }
 
 /** The last line of an event the office creates. The owner may delete it, and it stays deleted. */
-export const EVENT_FOOTER = 'Added by Oddboro: https://oddboro.com';
+export const EVENT_FOOTER = `Added by ${PRODUCT_NAME}: ${PRODUCT_SITE}`;
+
+/** How a line that already says it starts: this office's, or Oddboro's from before this fork named itself. */
+const FOOTER_STARTS = [`added by ${PRODUCT_NAME}`, 'added by oddboro'].map((s) => s.toLowerCase());
+
+/** Whether a line is the footer: one of those starts, with no more of its last word after it. */
+const saysFooter = (line: string) => {
+  const l = line.trim().toLowerCase();
+  return FOOTER_STARTS.some((s) => l.startsWith(s) && !/\w/.test(l.charAt(s.length)));
+};
 
 /** The description with a blank line and the footer after it, unless a line already says it. */
 export function withEventFooter(description: string | undefined): string {
   const text = (description ?? '').trimEnd();
-  if (text.split('\n').some((line) => /^added by oddboro\b/i.test(line.trim()))) return text;
+  if (text.split('\n').some(saysFooter)) return text;
   return text ? `${text}\n\n${EVENT_FOOTER}` : EVENT_FOOTER;
 }
 

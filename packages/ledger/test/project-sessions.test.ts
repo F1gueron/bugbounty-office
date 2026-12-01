@@ -1,4 +1,6 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '../src/product.ts';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { db } from './pglite.ts';
@@ -197,5 +199,5 @@ test('turning advanced mode off revokes every grant, stops waiting work and is a
   await setAdvancedMode(true);
   const [on] = (await db.select().from(ledger)).slice(before.length + 1);
   assert.equal(on.title, 'Turned on advanced mode');
-  assert.match(on.body, /outside Oddboro’s limits/);
+  assert.ok(on.body.includes(`outside ${PRODUCT_NAME}’s limits`), on.body);
 });

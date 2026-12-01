@@ -1,7 +1,9 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Where New Altitude's sign-in page sends the owner back, from the account's
 // sign-in or a persona's: the state says which. Trades the code for the
 // sign-in; every open office page hears the change on its live line. Every
 // failure is a message here, never a throw.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import {
   accountStatus,
   finishAccountSignIn,
@@ -21,8 +23,8 @@ export const load: PageServerLoad = async ({ url }) => {
   const persona = state ? personaOf(pendingSignIn(state)) : undefined;
   // A persona's sign-in starts at its Add or Reconnect, the account's at Sign in.
   const again = persona
-    ? 'Press Add or Reconnect in Oddboro again.'
-    : 'Try Sign in again from Oddboro.';
+    ? `Press Add or Reconnect in ${PRODUCT_NAME} again.`
+    : `Try Sign in again from ${PRODUCT_NAME}.`;
   if (denied) return failed(signInRefusal('New Altitude', denied, again));
   if (!code || !state) return failed(`The sign-in came back without a code. ${again}`);
   try {

@@ -1,4 +1,6 @@
-# Oddboro art guide
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
+
+# The office's art guide
 
 How to draw for the office so a new piece sits beside the old ones without a
 seam. Read `FORMAT.md` first for the file format. This file is about the look.
@@ -7,30 +9,36 @@ seam. Read `FORMAT.md` first for the file format. This file is about the look.
 
 A warm workshop, not a corporate floor. Cream plaster walls, honey oak
 underfoot, walnut trim, and one cool signature: deep sea teal, which is where
-the Oddboro name lives. Teal is the colour of screens, chairs, lamp shades
+the office's name lives. Teal is the colour of screens, chairs, lamp shades
 and the accent wall. Rust and amber are the warm counterweights. Light comes
 from the upper left all day; at night the renderer darkens the room and each
 lamp and screen adds back its own pool. Every colour has to survive both.
 
 ## The name in the art
 
-Three sprites carry the name with a placeholder, and each says so in its
-comment:
+This office is a fork of Oddboro with a name of its own, Bug Bounty Office
+(`PRODUCT_NAME` in `packages/ledger/src/product.ts`), and a mark of its own:
+a gold beetle. Three sprites carry them, and each says so in its comment:
 
-- `lobby-sign` spells ODDBORO in backlit `G` letters over a `t` rule.
-- `street-front-door` spells ODDBORO on the awning valance, in every frame.
-- `street-bus-shelter` has a placeholder poster: a glowing O roundel over two
-  lines of type, since seven letters do not fit its eight pixels.
+- `lobby-sign` has the beetle, lit, then BUG BOUNTY in backlit `G` letters
+  over a `t` rule.
+- `street-front-door` spells BUG BOUNTY on the awning valance, in every frame.
+- `street-bus-shelter` has the beetle, lit, on its poster over two lines of
+  type, since the name does not fit its ten pixels.
 
-Oddboro's mark is the glowing pixel O on black: a 10 by 14 grid in
-`scripts/mark.ts`, the letter in screen aqua (`G`) with a glow aqua (`g`)
-edge and one ring of teal deep (`6`) glow. `npm run mark` draws it into the
-app's icons, `logo.png` in `apps/office/static/` and `apps/site/static/` (the
-favicons, the site's header and footer) and the Google sign-in logo. Change
-the grid there, never the PNGs. The three sprites above still carry the
-placeholder. Redraw them to match the mark, then rerun
-`npm run art -w @oddboro/site`. Never draw a product name or mark from before
-Oddboro.
+The mark is `mark/office.px`, 15 by 14, in the house palette: amber (`y`,
+`Y`), amber dark (`9`) for the legs, antennae and wing seam, one lamp-glow
+(`l`) highlight at the top left. `npm run office-mark` draws it on teal abyss
+(`7`) into `apps/office/static/logo.png`, the office's favicon. Change the
+`.px`, never the PNG. The signs carry a 9 by 9 version, lit in lamp warm (`L`)
+so it glows at night beside the letters.
+
+Oddboro's own mark, the glowing pixel O on black, stays Oddboro's: a 10 by 14
+grid in `src/mark.ts`, the letter in screen aqua (`G`) with a glow aqua (`g`)
+edge and one ring of teal deep (`6`) glow. `npm run mark` draws it into
+Oddboro's site and desktop app, which this fork keeps as Oddboro made them:
+`apps/site/static/logo.png`, the desktop app's icons and the Google sign-in
+logo. Draw neither Oddboro's name nor its mark on the floor.
 
 ## Palette roles
 

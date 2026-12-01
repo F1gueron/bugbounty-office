@@ -35,7 +35,7 @@
     },
     {
       "sprite": "plant-tall",
-      "at": [5, 4],
+      "at": [4, 5],
       "variant": "teal"
     },
     {
@@ -55,12 +55,56 @@
       "at": [1, 6]
     },
     {
+      "sprite": "team-desk-end",
+      "at": [4, 7]
+    },
+    {
+      "sprite": "team-desk",
+      "at": [5, 7]
+    },
+    {
+      "sprite": "team-desk",
+      "at": [6, 7]
+    },
+    {
+      "sprite": "team-desk",
+      "at": [7, 7]
+    },
+    {
+      "sprite": "team-desk-end",
+      "at": [8, 7],
+      "frame": "right"
+    },
+    {
+      "sprite": "chair",
+      "at": [4, 8]
+    },
+    {
+      "sprite": "chair",
+      "at": [5, 8],
+      "variant": "rust"
+    },
+    {
+      "sprite": "chair",
+      "at": [6, 8]
+    },
+    {
+      "sprite": "chair",
+      "at": [7, 8],
+      "variant": "sage"
+    },
+    {
+      "sprite": "chair",
+      "at": [8, 8],
+      "variant": "rust"
+    },
+    {
       "sprite": "floor-lamp",
-      "at": [4, 6]
+      "at": [5, 4]
     },
     {
       "sprite": "rug",
-      "at": [5, 7],
+      "at": [10, 7],
       "variant": "teal"
     },
     {

@@ -1,3 +1,4 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script module lang="ts">
   import type { SpriteCatalog, World } from '@oddboro/world';
   import type { ArtSheet } from '../../floor/art.ts';
@@ -28,6 +29,7 @@
 </script>
 
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import { setZone } from '@oddboro/ledger/time';
   import type { StaffProfile } from '../../staff/roster.ts';
   import { AgentTools } from '../agent-tools.svelte.ts';
@@ -412,7 +414,7 @@
 
 <div class="onboarding flex min-h-0 flex-1 flex-col overflow-y-auto">
   {#if !revealing}
-    <section aria-label="Welcome to Oddboro">
+    <section aria-label="Welcome to {PRODUCT_NAME}">
       {#if strip}
         <div class="strip" class:done={stripDone} role="status">
           <i aria-hidden="true"></i><span>{strip}</span>

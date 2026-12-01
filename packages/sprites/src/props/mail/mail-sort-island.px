@@ -1,0 +1,45 @@
+# A low oak sorting table, three tiles wide, worked from both sides: three
+# sit on its north side facing the room and three on its south side facing
+# it, sorting the post spread flat on top, so the far side still shows over
+# it. Parcels wait on the shelf under it. Put a chair-front on each north seat
+# and a chair on each south one.
+sprite mail-sort-island
+size 48 26
+layer object
+footprint 3 1
+origin 0 10
+tag table mail intake
+spot north-0 0 -1 down intake sit
+spot north-1 1 -1 down intake sit
+spot north-2 2 -1 down intake sit
+spot south-0 0 1 up intake sit
+spot south-1 1 1 up intake sit
+spot south-2 2 1 up intake sit
+
+frame default
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kooooooooooooooooooooooooooooooooooooooooooooook
+kOOOOOOOOOOOOOOOOOOOOOOOOOO1111OOOkkkkkkkOOOOOOk
+kOOkkkkkkkkkOOOOOOkkkkkkkkkkkkOOOOkUUyUUkOOOOOOk
+kOOk=======kOOOOOOkmmmmmmmmmmkOOOOkUUyUUkOOOOOOk
+kOOk=qqqq==kOOOOOOkm=k=k=k=kMkOOOOkyyyyykOOOOOOk
+kOOkkkkkkkkkOOOOOOkm=k=k=k=kMkOOOOkuuyuukOOOOOOk
+kOOOOOOOOOOOOOOOOOkm=k=k=k=kMkOOOOkkkkkkkOOOOOOk
+kOOOOOkkkkkkkkkOOOk5555555555kOOOOOOOkkkkkkkOOOk
+kOOOOOk=======kOOOkkkkkkkkkkkkOOOOOOOkyYYY9kOOOk
+kOOOOOk==qqq==kOOOOOkkkkkkOOOOOOOOOOOkY=k=9kOOOk
+kOOOOOkkkkkkkkkOOOOOk=qq=kOOOOOOOOOOOk99999kOOOk
+kOOOOO111OOOOOOOOOOOkkkkkkOOOOOOOOOOOkkkkkkkOOOk
+k1111111111111111111111111111111111111111111111k
+k2222222222222222222222222222222222222222222222k
+.kO1k......................................kO1k.
+.kO1k...kkkkkkk...............kkkkkkkk.....kO1k.
+.kO1k...kUUyUUk.kkkkk.........kUUUyUUk.....kO1k.
+.kO1k...kUUyUUk.kUyUk.........kUUUyUUk.....kO1k.
+.kO1k...kuuyuuk.kuyuk.........kuuuyuuk.....kO1k.
+.kO1kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO1k.
+.kO1k11111111111111111111111111111111111111kO1k.
+.kO1kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO1k.
+.kO1k......................................kO1k.
+.kO1k......................................kO1k.
+.kkkk......................................kkkk.

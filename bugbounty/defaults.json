@@ -1,0 +1,33 @@
+{
+  "_comment": "The office's built-in settings. Do not edit: write your own config file instead (see README.md). The office and the Python tools both read this file.",
+  "workspace": "~/bugbounty",
+  "targetsDir": "targets",
+  "targetsJson": "~/.bugbounty-office/targets.json",
+  "liveJson": "~/.bugbounty-office/live.json",
+  "requestLog": null,
+  "detector": {
+    "command": ["python3", "<repo>/bugbounty/live.py", "--json", "--write"]
+  },
+  "exporter": {
+    "command": ["python3", "<repo>/bugbounty/export.py"]
+  },
+  "stats": {
+    "reportsCsv": null,
+    "programsCsv": null,
+    "aliases": {}
+  },
+  "launch": {
+    "terminal": true,
+    "permissionMode": "default",
+    "prompt": "/goal Find a valid, in-scope, reportable vulnerability in {handle}. Work only within the program's published scope and rules; notes live in {targetsDir}/{handle}/."
+  },
+  "rooms": {
+    "NEEDS MORE INFO": "nmi-office",
+    "REPORTS": "mail-room",
+    "VERIFY": "library",
+    "SEARCH": "workspace",
+    "DORMITORY": "dormitory"
+  },
+  "agents": {},
+  "programPatterns": []
+}

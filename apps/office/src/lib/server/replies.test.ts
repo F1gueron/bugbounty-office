@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Replies an Odd proposed, as the owner sends them from the Desk
 // (`/api/asks/[id]/reply`, replies.ts): the office calls Gmail itself, with
 // its own token, on the owner's click alone. Send goes in the thread as a
@@ -6,6 +7,7 @@
 // does. A lead's pick-up of a colleague's result tells its tool server whose
 // work it was (`VIA`). Google is a stand-in `fetch`. Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
@@ -278,7 +280,7 @@ test('a footer the owner deleted stays deleted: Send sends the body exactly as t
     ifApproved: 'You send it.',
     reply: {
       ...PROPOSED,
-      body: `${PROPOSED.body}\n\nSent from Oddboro`,
+      body: `${PROPOSED.body}\n\nSent from ${PRODUCT_NAME}`,
       gmailThreadId: email.thread,
       inReplyTo: email.message
     }

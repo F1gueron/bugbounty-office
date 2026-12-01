@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The shape of a staffer on the floor, and the words for what each one is
 // doing. The staff themselves live in Postgres; hiring adds a row there.
 // The page loads this file for ACTIVITY_LABEL, so it takes only types from
@@ -83,7 +84,7 @@ export const ACTIVITY_LABEL: Record<Activity, string> = {
   read: 'Reading in the library',
   wait: 'Waiting on you',
   play: 'In the break room',
-  rest: 'Taking a break',
+  rest: 'Asleep in the dormitory',
   eat: 'At lunch',
   exercise: 'In the gym',
   talk: 'Talking with you',

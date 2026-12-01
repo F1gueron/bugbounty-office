@@ -1,0 +1,38 @@
+# The blanket and foot of a DORMITORY bed, on the tile in front of the pillow.
+# It reaches 6 px up over the pillow's tile so a sleeper's lap is under the
+# covers. Walkable, because the way to the pillow is over it; zbias -1 so
+# anyone walking past paints over it.
+sprite bed-blanket
+size 16 22
+layer object
+footprint 1 1
+origin 0 6
+walkable
+zbias -1
+tag bed
+variant rust t=r T=R 6=8
+variant sage t=s T=S 6=0
+
+frame default
+k=============qk
+k=============qk
+kttttttttttttt6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTT666TTT6k
+ktTTTTTT666TTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+ktTTTTTTTTTTTT6k
+k66666666666666k
+kwwwwwwwwwwwwwWk
+kWWWWWWWWWWWWW3k
+k33333333333333k
+kkkkkkkkkkkkkkkk
+.k3k........k3k.

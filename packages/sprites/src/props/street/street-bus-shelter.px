@@ -1,7 +1,8 @@
+# Modified for bugbounty-office: see MODIFICATIONS.md.
 # The bus shelter: a teal roof on iron posts, a glass back with a poster, a
-# slatted bench inside. Three tiles wide, open to the street. The poster is a
-# placeholder, a glowing O roundel over two lines of teal type: the name is
-# too wide to read on it, and Oddboro has no mark yet. The home spot is the
+# slatted bench inside. Three tiles wide, open to the street. The poster is
+# this office's mark, the gold beetle, lit, over two lines of teal type: the
+# name is too wide to read on it. The home spot is the
 # middle tile under the roof, which is where staff arrive in the morning and
 # where they wait for the bus home. zbias -1 so whoever stands there paints
 # over the shelter.
@@ -26,14 +27,14 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 k5kllllllllllllllllllllllllllllllllllllllllllk5k
 k5kk5555555555555555555555555555555555555555kk5k
 k5k5////////////////////////////5k6666666666k5k5
-k5k5/((/////////////////////////5k6666666666k5k5
-k5k5/(//////////////////////////5k666GGGG666k5k5
-k5k5////////////////////////////5k66GG66GG66k5k5
-k5k5////////////////////////////5k66G6666G66k5k5
-k5k5////////////////////////////5k66G6666G66k5k5
-k5k5////////////////////////////5k66G6666G66k5k5
-k5k5////////////////////////////5k66GG66GG66k5k5
-k5k5////////////////////////////5k666GGGG666k5k5
+k5k5/((/////////////////////////5k6966666966k5k5
+k5k5/(//////////////////////////5k6696L69666k5k5
+k5k5////////////////////////////5k666LLL6666k5k5
+k5k5////////////////////////////5k69LlLLL966k5k5
+k5k5////////////////////////////5k96LlL9L696k5k5
+k5k5////////////////////////////5k69LLL9L966k5k5
+k5k5////////////////////////////5k96LLL9L696k5k5
+k5k5////////////////////////////5k666LLL6666k5k5
 k5k5////////////////////////////5k6666666666k5k5
 k5k5////////////////////////////5k6666666666k5k5
 k5k5////////////////////////////5k66tttttt66k5k5

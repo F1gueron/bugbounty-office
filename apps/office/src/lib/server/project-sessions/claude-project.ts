@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 import { join, dirname } from 'node:path';
 import {
   cpSync,
@@ -10,6 +11,7 @@ import {
   watch,
   type FSWatcher
 } from 'node:fs';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { randomUUID } from 'node:crypto';
 import {
   home,
@@ -167,12 +169,12 @@ export function prepareClaude(s: ProjectSession) {
     {
       name: 'office-work',
       command: "'" + node + "'" + ' "${CLAUDE_PLUGIN_ROOT}/start-watch.mjs"',
-      description: 'Work from your connected Oddboro office'
+      description: `Work from your connected ${PRODUCT_NAME}`
     }
   ]);
   jsonFile(join(market, '.claude-plugin', 'marketplace.json'), {
     name: 'oddboro-' + s.id,
-    owner: { name: 'Oddboro' },
+    owner: { name: PRODUCT_NAME },
     plugins: [
       {
         name: pluginName,

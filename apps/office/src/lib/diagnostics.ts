@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // What an error or trace report may carry, and when a trace is taken. The
 // office server, the relay that passes the page's reports on, and the page
 // all use this one file. The page loads it too, so it imports nothing under
@@ -101,7 +102,9 @@ export const QUIET_ROUTES: ReadonlySet<string> = new Set<RouteId>([
   '/api/project-sessions/[id]/events',
   '/api/proof',
   '/api/update',
-  '/api/diagnostics/envelope'
+  '/api/diagnostics/envelope',
+  // The bug-bounty floor polls this every 10 s while the page is visible.
+  '/api/targets/live'
 ]);
 
 /**
@@ -197,6 +200,9 @@ export const ROUTE_IDS = {
   '/api/staff/[id]/usage': true,
   '/api/staff/draft': true,
   '/api/switches': true,
+  '/api/targets': true,
+  '/api/targets/hack': true,
+  '/api/targets/live': true,
   '/api/tasks/[id]': true,
   '/api/update': true,
   '/api/weather': true,

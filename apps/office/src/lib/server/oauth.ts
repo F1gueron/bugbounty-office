@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Signing in with OAuth, through the MCP SDK: to hosted MCP servers, since a
 // headless staffer cannot reuse Claude Code's own sign-ins, to Google, and to
 // the owner's New Altitude account (`account.ts`). The office registers as a
@@ -18,6 +19,7 @@
 // through GitHub (GitHub's own MCP server) signs in with New Altitude's GitHub
 // OAuth App the same way: its id in the code, its secret from the build
 // (ODDBORO_GITHUB_CLIENT_SECRET), and the office's own scopes.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { randomUUID } from 'node:crypto';
 import {
   auth,
@@ -109,7 +111,7 @@ function googleClient(): OAuthClientInformationMixed {
   const secret = process.env.ODDBORO_GOOGLE_CLIENT_SECRET;
   if (!secret)
     throw new BuiltWithout(
-      'This copy of Oddboro was built without its Google sign-in. Update Oddboro, or in development set ODDBORO_GOOGLE_CLIENT_SECRET in .env.'
+      `${PRODUCT_NAME} has no Google sign-in of its own. It signs in as Oddboro's Google app, New Altitude's, whose secret only Oddboro's own builds carry (ODDBORO_GOOGLE_CLIENT_SECRET in .env).`
     );
   return {
     client_id: GOOGLE_CLIENT_ID,
@@ -123,7 +125,7 @@ function githubClient(): OAuthClientInformationMixed {
   const secret = process.env.ODDBORO_GITHUB_CLIENT_SECRET;
   if (!secret)
     throw new BuiltWithout(
-      'This copy of Oddboro was built without its GitHub sign-in. Update Oddboro, or in development set ODDBORO_GITHUB_CLIENT_SECRET in .env.'
+      `${PRODUCT_NAME} has no GitHub sign-in of its own. It signs in as Oddboro's GitHub app, New Altitude's, whose secret only Oddboro's own builds carry (ODDBORO_GITHUB_CLIENT_SECRET in .env).`
     );
   return {
     client_id: GITHUB_CLIENT_ID,
@@ -311,7 +313,7 @@ export class KeychainProvider implements OAuthClientProvider {
   }
   get clientMetadata(): OAuthClientMetadata {
     return {
-      client_name: 'Oddboro office',
+      client_name: PRODUCT_NAME,
       redirect_uris: [this.place.redirect],
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],

@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Used by Setup and, with the bundled Node, the desktop startup error dialog.
 // Only recognized events are printable. Never copy a raw error into a report.
 import { open } from 'node:fs/promises';
@@ -29,11 +30,15 @@ function event(line) {
   return name && (timed ? timed[1] + ' ' + name : name);
 }
 
-/** @param {string} file @param {string} version */
-export async function supportReport(file, version) {
+/**
+ * The report, under the product's name: the office passes its own, and
+ * Oddboro's desktop app, which runs this file on its own, keeps Oddboro's.
+ * @param {string} file @param {string} version @param {string} [product]
+ */
+export async function supportReport(file, version, product = 'Oddboro') {
   const app = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version) ? version : 'development';
   const lines = [
-    'Oddboro support report',
+    product + ' support report',
     'Version: ' + app,
     'System: ' + process.platform + ' ' + process.arch,
     'Saved: ' + new Date().toISOString(),

@@ -1,11 +1,13 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Draft a job description for a new hire from a one-line brief. It runs as the
 // office, not as a staffer, so an office with nobody on staff can hire.
 import { error, json } from '@sveltejs/kit';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { runAsOffice } from '#lib/server/office-run.ts';
 import type { RequestHandler } from './$types';
 
 const SYSTEM = `You write job descriptions for Odds, the Claude agents that
-work for {owner} in Oddboro, a virtual office. A job description is the
+work for {owner} in ${PRODUCT_NAME}, a virtual office. A job description is the
 Odd's standing instructions: every run it does starts from it. Call the
 workers Odds (one Odd, two Odds), never staff or agents.`;
 

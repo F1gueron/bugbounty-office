@@ -1,6 +1,8 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Project sessions sit behind Advanced mode: off, every project route and
 // stream refuses and an Odd keeps no grant; on is the owner's recorded yes.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { L, request } from '../office-under-test.ts';
@@ -43,7 +45,12 @@ test('with advanced mode off, every project route and stream refuses in plain wo
 test('turning advanced mode on records the owner’s yes, and turning it off revokes grants, stops waiting work and ends open views', async () => {
   assert.deepEqual(await (await advanced(true)).json(), { on: true });
   const [yes] = await lines('Turned on advanced mode');
-  assert.match(yes.body, /runs with your permissions on this computer, outside Oddboro’s limits/);
+  assert.ok(
+    yes.body.includes(
+      `runs with your permissions on this computer, outside ${PRODUCT_NAME}’s limits`
+    ),
+    yes.body
+  );
   assert.deepEqual(await (await projects({ action: 'connections' })).json(), []);
 
   const s = await L.connectProject('claude', randomUUID(), '/fixture/app', 'App');

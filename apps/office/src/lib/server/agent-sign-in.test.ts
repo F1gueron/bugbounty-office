@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Installing the office's coding tools and signing them in from the page
 // (agent-sign-in.ts and routes/api/agents/[tool]), in an office under test
 // (office-under-test.ts) whose stand-in `grok`, `codex` and `claude` play each
@@ -11,6 +12,7 @@
 // in for) takes it, Claude Code's sign-in on the same runner, and the one
 // action each row offers. Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import {
   chmodSync,
   copyFileSync,
@@ -773,7 +775,7 @@ test('Install with no npm on PATH says to install Node.js, never a spawn error, 
         onPlatform('darwin', () => send('POST', 'codex', { action: 'install' })),
         refused(
           400,
-          'Codex installs with npm, which comes with Node.js, and the office cannot find npm on this Mac. Install Node.js from nodejs.org, then quit and reopen Oddboro.'
+          `Codex installs with npm, which comes with Node.js, and the office cannot find npm on this Mac. Install Node.js from nodejs.org, then quit and reopen ${PRODUCT_NAME}.`
         )
       );
       const t = await toolIn('codex');
@@ -784,7 +786,7 @@ test('Install with no npm on PATH says to install Node.js, never a spawn error, 
         onPlatform('win32', () => send('POST', 'codex', { action: 'install' })),
         refused(
           400,
-          'Codex installs with npm, which comes with Node.js, and the office cannot find npm on this computer. Install Node.js from nodejs.org, then quit and reopen Oddboro.'
+          `Codex installs with npm, which comes with Node.js, and the office cannot find npm on this computer. Install Node.js from nodejs.org, then quit and reopen ${PRODUCT_NAME}.`
         )
       );
       const windowsNpm = join(folder, 'windows-npm');
@@ -805,7 +807,7 @@ test('Install with no npm on PATH says to install Node.js, never a spawn error, 
         ),
         refused(
           400,
-          'Claude Code installs with npm, which comes with Node.js, and the office cannot find npm on this computer. Install Node.js from nodejs.org, then quit and reopen Oddboro.'
+          `Claude Code installs with npm, which comes with Node.js, and the office cannot find npm on this computer. Install Node.js from nodejs.org, then quit and reopen ${PRODUCT_NAME}.`
         )
       );
     });

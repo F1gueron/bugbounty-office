@@ -1,7 +1,8 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Gmail tools: a reply or a filter for the owner to approve.
 import { z } from 'zod';
 import { raiseAsk } from './office.ts';
-import { withFooter } from './mail-footer.ts';
+import { MAIL_FOOTER, withFooter } from './mail-footer.ts';
 import { mailAttachments } from './mail-attachments.ts';
 import {
   doesSomething,
@@ -55,7 +56,7 @@ if (offered('propose_reply'))
   tool(
     'propose_reply',
     {
-      description: `Put one email reply on ${OWNER}'s desk, ready to send. One reply per call: for three emails, call it three times. ${OWNER} reads your summary and the email it answers, may edit the recipients, subject and body, then sends it or saves it to Gmail drafts. Nothing is sent until ${OWNER} sends it. Never put reply drafts in a file for ${OWNER}, and never leave brackets for them to fill in: write the whole reply, and if a fact only they know is missing, say so in why. The office ends the body with a line "Sent from Oddboro", which ${OWNER} may delete: never write it yourself. To rework one ${OWNER} sent back, pass its id as revises.${raisedNote}`,
+      description: `Put one email reply on ${OWNER}'s desk, ready to send. One reply per call: for three emails, call it three times. ${OWNER} reads your summary and the email it answers, may edit the recipients, subject and body, then sends it or saves it to Gmail drafts. Nothing is sent until ${OWNER} sends it. Never put reply drafts in a file for ${OWNER}, and never leave brackets for them to fill in: write the whole reply, and if a fact only they know is missing, say so in why. The office ends the body with a line "${MAIL_FOOTER}", which ${OWNER} may delete: never write it yourself. To rework one ${OWNER} sent back, pass its id as revises.${raisedNote}`,
       inputSchema: {
         gmail_thread_id: gmailId
           .optional()

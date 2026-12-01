@@ -1,7 +1,9 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The connectors' OAuth: one refresh per sign-in at a time, against a fake
 // service (`fake-new-altitude.ts`), over the office's own database in a throwaway
 // folder. The secret store is a Map. Run with `npm test -w @oddboro/office`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -157,7 +159,7 @@ for (const code of [
 test('a service refusal shows the next step for the reason the provider returned', async () => {
   const { load } = await import('../../routes/connect/callback/+page.server.ts');
   for (const [code, words] of [
-    ['invalid_scope', 'problem in Oddboro'],
+    ['invalid_scope', `problem in ${PRODUCT_NAME}`],
     ['invalid_scope', 'invalid_scope'],
     ['temporarily_unavailable', 'Wait a little'],
     ['new_provider_code', 'new_provider_code']

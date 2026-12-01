@@ -1,6 +1,7 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { browserDraft, failedReply, formStart, ISSUES } from './bug-report.ts';
+import { browserDraft, BUG_REPO, failedReply, formStart, ISSUES } from './bug-report.ts';
 
 test("Report a bug starts with the last Odd line's error when that line is a failed reply", () => {
   const error = 'This server did not offer a sign-in.\nThe task is still open.';
@@ -22,6 +23,12 @@ test('Report a bug starts empty when the last Odd line is no failed reply', () =
     ]),
     ''
   );
+});
+
+test("a report goes to this fork's issues, never to Oddboro's", () => {
+  assert.equal(BUG_REPO, 'F1gueron/bugbounty-office');
+  assert.equal(ISSUES, 'https://github.com/F1gueron/bugbounty-office/issues');
+  assert.doesNotMatch(ISSUES, /New-Altitude|oddboro/i);
 });
 
 test('the browser gets only the reviewed fields at the fixed repository', () => {

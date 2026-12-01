@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The office's own address: https://local.oddboro.com, so nobody has to
 // remember a port. That name reaches this Mac through a public DNS record
 // pointing it at 127.0.0.1; where a network's DNS drops such answers, the
@@ -56,6 +57,7 @@ import {
   type Probe,
   type System
 } from '@oddboro/ledger';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { writeEnv } from '@oddboro/ledger/env';
 import { fixedError } from '@oddboro/ledger/errors';
 import { systemWords } from '@oddboro/ledger/system-words';
@@ -557,7 +559,7 @@ const TRUST_ROOT: Record<System, (root: string) => Promise<Probe>> = {
         '-e',
         'on run argv',
         '-e',
-        'do shell script (item 1 of argv) with prompt "Oddboro wants to trust its own certificate, so your browser opens the office securely." with administrator privileges',
+        `do shell script (item 1 of argv) with prompt "${PRODUCT_NAME} wants to trust its own certificate, so your browser opens the office securely." with administrator privileges`,
         '-e',
         'end run',
         `security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ${quote(root)}`

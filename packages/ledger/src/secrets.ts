@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Secrets the owner connects (API keys, sign-ins) live in the system's own
 // secret store, never in Postgres or a file. Each secret is named
 // "<connector>:<NAME>".
@@ -21,6 +22,7 @@ import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
 import { hostEnv, SYSTEM, type System } from './platform.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { fixedError } from './errors.ts';
 
 const SERVICE = 'oddboro';
@@ -155,7 +157,7 @@ const secretService: Store = {
   set: (account, value) => {
     execFileSync(
       'secret-tool',
-      ['store', '--label', `Oddboro ${account}`, 'service', SERVICE, 'account', account],
+      ['store', '--label', `${PRODUCT_NAME} ${account}`, 'service', SERVICE, 'account', account],
       { env: hostEnv(), input: value, stdio: ['pipe', 'ignore', 'pipe'] }
     );
   },

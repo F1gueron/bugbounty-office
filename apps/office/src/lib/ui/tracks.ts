@@ -1,11 +1,18 @@
-// The office's music: one entry per file in static/audio/, as `<id>.m4a`, with
-// the name the owner sees. New Altitude holds every track, so LICENSE-ASSETS
-// keeps the folder out of the Apache license. The files carry a title tag and
-// nothing else.
+// Modified for bugbounty-office: see MODIFICATIONS.md.
+// The office's music: one track per audio file in static/audio/, which
+// vite.config.ts lists when the office builds or its dev server starts
+// (`audioFiles`, as `__AUDIO_FILES__`). New Altitude holds Oddboro's own 25
+// tracks, so LICENSE-ASSETS keeps the folder out of the Apache license and a
+// fork may ship without them: with no file there the list is empty, the player
+// says how to add music, and focus noise still plays. A track of Oddboro's
+// keeps its id and title below, so an owner's loved and passed ones stay put.
+// Any other file is a track named after its file. Oddboro's files carry a
+// title tag and nothing else.
 
-export type Track = { id: string; title: string };
+export type Track = { id: string; title: string; src: string; artist?: string };
 
-export const TRACKS: Track[] = [
+/** Oddboro's own tracks, by file name without `.m4a`, in their order. */
+const ODDBORO: { id: string; title: string }[] = [
   { id: 'good-morning-neighbor', title: 'Good Morning, Neighbor' },
   { id: 'early-bus', title: 'Early Bus' },
   { id: 'porch-light', title: 'Porch Light' },
@@ -33,10 +40,56 @@ export const TRACKS: Track[] = [
   { id: 'lunch-walk', title: 'Lunch Walk' }
 ];
 
-/** A new owner's first visit opens on this one. */
+/**
+ * The audio files the player takes: every browser plays these two. Not a hidden
+ * file, such as the `._` copy macOS leaves beside a file on some drives.
+ */
+export const AUDIO_FILE = /^[^./\\][^/\\]*\.(m4a|mp3)$/i;
+
+/** Where the music lives in the checkout, for the player's word on adding some. */
+export const AUDIO_FOLDER = 'apps/office/static/audio/';
+
+/** A file's name as a title: its extension off, and `-` or `_` read as spaces when it has none. */
+function titleFrom(file: string): string {
+  const name = file.replace(/\.[^.]+$/, '');
+  const words = name.includes(' ') ? name : name.replace(/[-_]+/g, ' ');
+  const title = words.replace(/\s+/g, ' ').trim();
+  return title ? title[0].toUpperCase() + title.slice(1) : file;
+}
+
+/**
+ * The tracks for these file names: Oddboro's own first, in their order and
+ * under their titles, then any other file in name order. A name the player
+ * cannot take, or a second file for an id already taken, is left out.
+ */
+export function listTracks(files: readonly string[]): Track[] {
+  const found = new Set(files.filter((f) => AUDIO_FILE.test(f)));
+  const out: Track[] = ODDBORO.filter((t) => found.has(`${t.id}.m4a`)).map((t) => ({
+    ...t,
+    src: `/audio/${t.id}.m4a`,
+    artist: 'Oddboro'
+  }));
+  const ids = new Set(out.map((t) => t.id));
+  for (const file of [...found].sort()) {
+    const id = file.replace(/\.[^.]+$/, '');
+    if (ids.has(id)) continue;
+    ids.add(id);
+    out.push({ id, title: titleFrom(file), src: `/audio/${encodeURIComponent(file)}` });
+  }
+  return out;
+}
+
+/** The files Vite found in static/audio/. Outside Vite, as under `node --test`, none. */
+const FILES: readonly string[] =
+  typeof __AUDIO_FILES__ !== 'undefined' && Array.isArray(__AUDIO_FILES__) ? __AUDIO_FILES__ : [];
+
+export const TRACKS: Track[] = listTracks(FILES);
+
+/** A new owner's first visit opens on this one, when it is there. */
 export const OPENING = 'good-morning-neighbor';
 
-export const trackSrc = (id: string): string => `/audio/${id}.m4a`;
+/** The address of a track, or undefined for an id that is not one. */
+export const trackSrc = (id: string): string | undefined => TRACKS.find((t) => t.id === id)?.src;
 
 /**
  * Filtered pink noise for concentration, a 32 second loop. It plays on its

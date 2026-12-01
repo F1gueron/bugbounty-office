@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // What each of the owner's routes that changes something leaves in the
 // ledger. Every POST, PUT, PATCH and DELETE handler under src/routes has one
 // row, keyed `<METHOD> <route id>`; the staff PATCH takes several actions, one
@@ -248,6 +249,10 @@ export const OWNER_ACTIONS = {
     notAnAction: 'Drafts a job description for the hire window; nothing is kept until a hire.'
   },
   'PUT /api/switches': { none: NO_ROW },
+  'POST /api/targets/hack': {
+    notAnAction:
+      "Opens a hunt in Terminal outside the office, writing only its lock and launch script under ~/.bugbounty-office; none of the office's records."
+  },
   'POST /api/tasks/[id]#start-response': {
     none: 'Starts the response on an open task from its selected reference file.'
   },

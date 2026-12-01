@@ -1,5 +1,8 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The owner posts to GitHub through a stand-in for its CLI.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
+import { BUG_REPO, ISSUES } from '../bug-report.ts';
 import { chmodSync, existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -62,7 +65,7 @@ console.log(input.title === 'A test report' ? '72' : 'no issue number');
             'github.com',
             '--method',
             'POST',
-            'repos/New-Altitude/Oddboro/issues',
+            `repos/${BUG_REPO}/issues`,
             '--input',
             '-',
             '--jq',
@@ -71,10 +74,7 @@ console.log(input.title === 'A test report' ? '72' : 'no issue number');
         });
         const chat = history('lead');
         assert.equal(chat.length, before + 1);
-        assert.equal(
-          chat.at(-1)?.text,
-          'Filed [Oddboro issue #72](https://github.com/New-Altitude/Oddboro/issues/72).'
-        );
+        assert.equal(chat.at(-1)?.text, `Filed [${PRODUCT_NAME} issue #72](${ISSUES}/72).`);
         await assert.rejects(async () => post({ ...fields, title: 'Unconfirmed' }), {
           status: 502
         });

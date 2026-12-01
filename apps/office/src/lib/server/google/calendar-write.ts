@@ -1,9 +1,11 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // How the calendar tools make and change an event: the inputs both tools
 // take, the body Google gets, who Google would email, and the three ways to
 // change a repeating event ("This event", "This and following events", "All
 // events"), done the way Google Calendar's own editor does them. calendar.ts
 // registers the tools; this file says what each call sends.
 import { randomUUID } from 'node:crypto';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import type { CalendarEvent, GoogleTime } from '@oddboro/ledger';
 import { z } from 'zod';
 import { driveFileId, driveLink } from '#lib/calendar/event.ts';
@@ -90,7 +92,7 @@ const eventInput = {
     .boolean()
     .optional()
     .describe(
-      'true adds a Google Meet video call; false takes a Meet call off. A Zoom or other add-on call is never changed: Oddboro cannot make one.'
+      `true adds a Google Meet video call; false takes a Meet call off. A Zoom or other add-on call is never changed: ${PRODUCT_NAME} cannot make one.`
     ),
   show_as: z.enum(['busy', 'free']).optional().describe('Whether the time shows as busy.'),
   visibility: z.enum(['default', 'public', 'private']).optional(),
@@ -258,12 +260,12 @@ export function times(a: {
 }
 
 /**
- * Words for an add-on call Oddboro cannot make or take off. Google's API
+ * Words for an add-on call the office cannot make or take off. Google's API
  * creates only Google Meet calls; Zoom and the like come from their own
  * Google Calendar add-on.
  */
 export const addOnWords = (name: string | undefined) =>
-  `Its video call comes from ${name ?? 'an add-on'}, which Oddboro cannot change. Change it in Google Calendar.`;
+  `Its video call comes from ${name ?? 'an add-on'}, which ${PRODUCT_NAME} cannot change. Change it in Google Calendar.`;
 
 /** The fields of a call Google takes as they are, beside times and guests. */
 export function fields(a: EventArgs, existing?: GoogleEvent): Record<string, unknown> {
@@ -313,7 +315,7 @@ export function fields(a: EventArgs, existing?: GoogleEvent): Record<string, unk
   return b;
 }
 
-/** The query every write sends: who Google emails, and that Oddboro handles video calls and files. */
+/** The query every write sends: who Google emails, and that the office handles video calls and files. */
 export const writeQuery = (emails: boolean) =>
   `sendUpdates=${emails ? 'all' : 'none'}&conferenceDataVersion=1&supportsAttachments=true`;
 
@@ -567,7 +569,9 @@ export async function splitSeries(
   const lines = series.recurrence ?? [];
   const rule = lines.find((l) => /^RRULE:/i.test(l));
   if (!rule)
-    throw new Error('That series has no rule Oddboro can end. Change it in Google Calendar.');
+    throw new Error(
+      `That series has no rule ${PRODUCT_NAME} can end. Change it in Google Calendar.`
+    );
   const ended = lines.map((l) => (l === rule ? endBefore(l, day, zone, allDay) : l));
 
   // The new series repeats as the old one did from here: what COUNT had

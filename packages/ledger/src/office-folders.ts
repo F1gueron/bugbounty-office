@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The folders outside the office an Odd may read or change, the checks that keep
 // a secret store out of every run, and when a folder or switch ask is refused.
 import { eq } from 'drizzle-orm';
@@ -13,6 +14,7 @@ import { currentPlatform } from './platform.ts';
 import { SWITCH_NAMES, switchesSaid, type FolderAccess, type OwnSwitch } from './access-words.ts';
 import type { StaffRow } from './office.ts';
 import { staffer } from './office-staff.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { record } from './office-ledger.ts';
 
 /**
@@ -233,7 +235,7 @@ export const FOLDER_REFUSED = {
   missing: 'No such folder.',
   home: 'Pick a folder inside your home, not the whole home.',
   secrets: 'That folder holds your keys or sign-ins.',
-  code: "That folder holds Oddboro's own code.",
+  code: `That folder holds ${PRODUCT_NAME}'s own code.`,
   nested: "That folder holds one of this Odd's folders that has your keys or sign-ins.",
   readInsideChange:
     "A folder on Can read can't sit inside one on Can write. This Odd can already change everything in it.",

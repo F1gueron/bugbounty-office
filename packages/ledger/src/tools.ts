@@ -1,8 +1,10 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The office's own tools, in plain words. Every staffer has the ones marked
 // `always`: they are how it asks the owner for things and sees what it holds.
 // The owner grants the rest one staffer at a time, from the Settings tab. Safe to
 // import in the browser.
 import type { AskKind, Step } from './schema.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { OWNER_ANSWERS } from './desk-answers.ts';
 
 export type OfficeTool = {
@@ -149,7 +151,7 @@ const TOOLS = [
   {
     id: 'draft_bug_report',
     name: 'Draft bug reports',
-    does: 'Drafts an Oddboro bug report when you ask in chat. A File this bug report button under its reply opens the draft for you to review. Nothing is filed until you choose.',
+    does: `Drafts a ${PRODUCT_NAME} bug report when you ask in chat. A File this bug report button under its reply opens the draft for you to review. Nothing is filed until you choose.`,
     always: true,
     inChat: true
   },
@@ -196,7 +198,7 @@ const TOOLS = [
   },
   {
     id: 'oddboro_update',
-    name: 'Oddboro updates',
+    name: `${PRODUCT_NAME} updates`,
     does: 'Reads this app’s update status and can check for a new version. Shows update controls in chat; only you can choose Install now.',
     always: true,
     inChat: true

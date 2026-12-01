@@ -1,3 +1,4 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
   import type { AskRow, Desk, LedgerRow, ReportRow, Step, TaskRow } from '@oddboro/ledger';
   import Pixel from './Pixel.svelte';
@@ -964,8 +965,8 @@
                     {#if s.action.google}
                       <p class="mt-2">
                         If Google says Oddboro is limited to test users or has reached its user
-                        limit, open an Odd's chat and choose More, then Report a bug. Include the
-                        error message only. The report is public.
+                        limit, that limit is on Oddboro's Google app, which only New Altitude can
+                        change.
                       </p>
                     {/if}
                   </details>

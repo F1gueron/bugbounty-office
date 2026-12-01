@@ -1,9 +1,10 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // A notification on the owner's computer, for pings that should reach them
 // with the office closed: a staffer's ping, or the setup test. While the tab
 // is open the browser shows its own (Notification API), on every system.
 //
 // In the app the server asks the shell on stdout, one line each, and the shell
-// shows it as Oddboro's (apps/desktop/src-tauri/src/server.rs). Run from the
+// shows it as Oddboro's app's (apps/desktop/src-tauri/src/server.rs). Run from the
 // repo, each system has its own way, in the table below: osascript on a Mac
 // (which macOS shows as Script Editor's, so Script Editor has to be allowed in
 // System Settings, Notifications), and notify-send on Linux, which every
@@ -11,6 +12,7 @@
 // on Windows through PowerShell. A toast has to name an app Windows knows, and
 // the repo installs none, so it shows as Windows PowerShell's, the way a Mac
 // shows Script Editor's.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import {
   IN_APP,
   SYSTEM,
@@ -49,13 +51,7 @@ const NOTIFY: Record<System, ((title: string, message: string) => Promise<Probe>
       title
     ]),
   linux: (title, message) =>
-    probe('notify-send', [
-      '--app-name=Oddboro',
-      '--hint=string:desktop-entry:oddboro',
-      '--',
-      title,
-      message
-    ]),
+    probe('notify-send', [`--app-name=${PRODUCT_NAME}`, '--', title, message]),
   windows: (title, message) => powershell(TOAST, { ODDBORO_TITLE: title, ODDBORO_MESSAGE: message })
 };
 

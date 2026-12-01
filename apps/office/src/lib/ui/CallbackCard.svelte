@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   // The page a sign-in comes back to, in the browser that signed in. It needs
   // nothing from the office: the owner may land here in a browser that never
   // opened it.
@@ -7,7 +9,7 @@
 </script>
 
 <svelte:head>
-  <title>{title} · Oddboro</title>
+  <title>{title} · {PRODUCT_NAME}</title>
 </svelte:head>
 
 <main class="grid h-full place-items-center p-6">

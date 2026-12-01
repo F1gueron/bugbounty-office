@@ -1,0 +1,3 @@
+# Python writes these next to the modules it imports; they hold absolute paths of this computer.
+__pycache__/
+*.pyc

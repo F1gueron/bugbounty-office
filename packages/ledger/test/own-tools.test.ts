@@ -1,8 +1,10 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Run commands, Browse the web and folders the owner gives an Odd: which tool
 // follows the switch and which is offered in its place, what each owner change
 // records, and which folders are refused at the door. Run with
 // `npm test -w @oddboro/ledger`.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '../src/product.ts';
 import {
   existsSync,
   mkdirSync,
@@ -314,7 +316,7 @@ test(
       missing: 'No such folder.',
       home: 'Pick a folder inside your home, not the whole home.',
       secrets: 'That folder holds your keys or sign-ins.',
-      code: "That folder holds Oddboro's own code.",
+      code: `That folder holds ${PRODUCT_NAME}'s own code.`,
       nested: "That folder holds one of this Odd's folders that has your keys or sign-ins.",
       readInsideChange:
         "A folder on Can read can't sit inside one on Can write. This Odd can already change everything in it.",

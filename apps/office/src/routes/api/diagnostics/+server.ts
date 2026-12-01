@@ -1,9 +1,11 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The owner's answer about error and trace reports. PUT `{ answer }`, yes or
 // no, keeps it in the office's settings file and in this process, so the
 // gate (`#lib/server/diagnostics.ts`) honours it from the next report on.
 import { OFFICE_LOG } from '@oddboro/ledger';
 import { supportReport } from '#lib/server/support-report.js';
 import { error, json } from '@sveltejs/kit';
+import { PRODUCT_NAME, PRODUCT_SLUG } from '@oddboro/ledger/product';
 import { writeEnv } from '@oddboro/ledger/env';
 import { answerFrom } from '#lib/diagnostics.ts';
 import type { RequestHandler } from './$types';
@@ -20,10 +22,12 @@ export const PUT: RequestHandler = async ({ request }) => {
 /** Save a local support report even when online reporting is off. */
 export const GET: RequestHandler = async () => {
   const file = process.env.ODDBORO_LOG || OFFICE_LOG;
-  return new Response(await supportReport(file, process.env.ODDBORO_VERSION || 'development'), {
+  const version = process.env.ODDBORO_VERSION || 'development';
+  const name = `${PRODUCT_SLUG}-support.txt`;
+  return new Response(await supportReport(file, version, PRODUCT_NAME), {
     headers: {
       'content-type': 'text/plain; charset=utf-8',
-      'content-disposition': 'attachment; filename="oddboro-support.txt"',
+      'content-disposition': `attachment; filename="${name}"`,
       'cache-control': 'no-store'
     }
   });

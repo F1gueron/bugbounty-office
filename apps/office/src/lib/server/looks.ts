@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Drawing a person. Claude reads the owner's description, picks a body from the
 // parts library and colours from the swatches, draws a 48 x 48 portrait in
 // the same colours, and draws a new hairstyle or piece of clothing when no
@@ -5,6 +6,7 @@
 // as the office, so nobody needs to be on staff yet. A headshot, when the
 // owner gives one, goes to that run only: neither it nor Claude's read of the
 // face is ever written anywhere.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -352,7 +354,7 @@ Read the photo before you draw. Start your reply with a \`\`\`read block, one li
 
 Then build the look from that read, and draw the portrait's face outline from the plan. The example portraits show two faces, not the shape to copy: a long-haired person can have a round face. A library hair that is close but wrong on length, part or hairline is wrong: draw a new hair part instead, like a close crop, a high top, a receding short cut, or long layers parted to one side. The same goes for a top whose collar or neckline does not match.`;
 
-const SYSTEM = `You draw the Odds of Oddboro, a pixel-art office where
+const SYSTEM = `You draw the Odds of ${PRODUCT_NAME}, a pixel-art office where
 AI workers, called Odds, work for {owner}. Each Odd is a 16 x 32 sprite built
 from parts, plus a 48 x 48 portrait you draw by hand in .px text: one
 character per pixel, every row exactly as wide as the size says. Match the

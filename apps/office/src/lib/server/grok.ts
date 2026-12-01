@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // How a staffer's run starts on Grok instead of Claude Code: the arguments and
 // the environment, which run() in staff.ts spawns the grok `grokCommand`
 // finds with. Server only.
@@ -27,6 +28,7 @@
 // outlast it (`grokSignedOut`). Where the Mac's Docker socket is a link, the
 // run gets a home of its own so Grok's sandbox can start (`runHome`).
 // Windows has no Grok sandbox, so there the office's tools are the wall.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import {
   accessSync,
   chmodSync,
@@ -183,7 +185,7 @@ const COMPAT_OFF: Record<string, 'false'> = Object.fromEntries(
  * Codex's hooks and skills), written only into a home that has no config.toml
  * yet. Once the owner signs in, that file is the sign-in's to keep.
  */
-const FIRST_CONFIG = `# Oddboro's Grok home. Odds never read the owner's ~/.claude, ~/.cursor or ~/.grok.
+const FIRST_CONFIG = `# ${PRODUCT_NAME}'s Grok home. Odds never read the owner's ~/.claude, ~/.cursor or ~/.grok.
 [compat.claude]
 sessions = false
 
@@ -341,7 +343,7 @@ function agentFile(
   const list = Object.entries(servers).map(([name, server]) => ({ [name]: server }));
   replace(
     file,
-    `---\nname: odd\ndescription: An Oddboro staffer's run\nprompt_mode: extend\nmcpServers: ${JSON.stringify(list)}\n---\n${system}\n`
+    `---\nname: odd\ndescription: A ${PRODUCT_NAME} staffer's run\nprompt_mode: extend\nmcpServers: ${JSON.stringify(list)}\n---\n${system}\n`
   );
   return file;
 }

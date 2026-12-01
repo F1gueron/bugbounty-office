@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The gateway between an Odd's run and the outside tools it holds. A run
 // never gets an outside server's address, key or sign-in: it gets one address
 // per tool on the office itself (`/api/gateway/<connector>`) and a token that
@@ -48,6 +49,7 @@ import {
   type HeldCall,
   type Level
 } from '@oddboro/ledger';
+import { PRODUCT_SLUG } from '@oddboro/ledger/product';
 import { eventHoldFor, heldWordsFor, mayEmail, upstream } from './access.ts';
 import type { EventHold } from './google/calendar.ts';
 import type { McpServer } from './launch.ts';
@@ -442,7 +444,7 @@ export async function gateway(request: Request, id: string): Promise<Response> {
     return new Response('This run no longer has access to this mailbox', { status: 403 });
 
   const server = new Server(
-    { name: `oddboro-gateway-${id}`, version: '1.0.0' },
+    { name: `${PRODUCT_SLUG}-gateway-${id}`, version: '1.0.0' },
     { capabilities: { tools: {} } }
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => {

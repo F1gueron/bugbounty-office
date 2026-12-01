@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // How a staffer's run starts on Codex instead of Claude Code: the arguments,
 // the environment and the input `codex exec` gets, and how run() in staff.ts
 // reads what it prints. Server only.
@@ -26,6 +27,7 @@
 // write a file itself. On Windows, where Codex's own sandbox opened every
 // Odd's folder to reads (2026-11-06), a run has no shell and Codex's
 // read-only mode, so apply_patch writes nothing.
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
@@ -130,7 +132,7 @@ const SWITCHES: Record<string, Toml> = {
  * The config.toml written into a home that has none, so a sign-in before any
  * run is kept as a file too. The runs pass the same switches themselves.
  */
-const FIRST_CONFIG = `# Oddboro's Codex home. Odds never read the owner's ~/.codex.\n${Object.entries(
+const FIRST_CONFIG = `# ${PRODUCT_NAME}'s Codex home. Odds never read the owner's ~/.codex.\n${Object.entries(
   SWITCHES
 )
   .map(([k, v]) => `${k} = ${toml(v)}`)

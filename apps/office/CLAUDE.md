@@ -1,3 +1,5 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
+
 # apps/office
 
 The floor the owner watches, and the desk they work from. SvelteKit 3 with Svelte 5
@@ -9,6 +11,19 @@ missing, as on a fresh clone: hiring reads it.
 
 Where a new kind of thing starts, the shared function for each job, and the
 check that catches a missed place: `docs/architecture.md`.
+
+The office calls itself `PRODUCT_NAME` (`@oddboro/ledger/product`), Bug
+Bounty Office in this fork of Oddboro. Every place it names itself reads it:
+the tab and page titles, the plate's label, notifications, backups, the
+support report, the emails and events it writes, what it tells the AI tools it
+runs, the name it registers with a sign-in server, and the client and server
+names in its MCP and Codex App Server handshakes (`PRODUCT_SLUG`, the name
+without spaces). A bug report goes to `PRODUCT_REPO`. A text that means
+Oddboro's own site, desktop app, music, release or sign-in apps keeps
+Oddboro's name, and so does an identifier that data and installs made earlier
+already carry, such as the backup format or a project session's Claude Code
+plugin: `product.ts` says which. The favicon is this fork's mark
+(`packages/sprites/mark/office.px`).
 
 `vite build` leaves `@oddboro/*` out of the server build (a Rolldown external
 in `vite.config.ts`), so each package finds its own files beside its code and
@@ -225,12 +240,14 @@ pieces under 3,900 bytes a line, so no value is on a command line.
    Gmail itself (`src/lib/server/replies.ts`, building the email with
    `message` in `google/gmail.ts`), and only once Gmail took it approves the
    ask with the owner's version (`approveReply`), one ledger line, and the
-   answer going back where the ask came from. Every email Oddboro writes ends
-   with "Sent from Oddboro" in plain words (`withFooter` in the
-   ledger's `mail-footer.ts`), added where the text is first written:
-   `propose_reply` and Gmail's `create_draft`. The owner sees it in the body
-   and may delete it; sending never adds it, and only as the email goes does
-   "Oddboro" in that last line become a link to oddboro.com (`linkFooter`). A body with an https Markdown
+   answer going back where the ask came from. Every email the office writes
+   ends with "Sent from" and its name (`MAIL_FOOTER`) in plain words
+   (`withFooter` in the ledger's `mail-footer.ts`), added where the text is
+   first written: `propose_reply` and Gmail's `create_draft`. The owner sees it
+   in the body and may delete it; sending never adds it, and only as the email
+   goes does the name in that last line become a link to this fork's page
+   (`PRODUCT_SITE`, `linkFooter`). Oddboro's own line, in a body written
+   before this fork named itself, counts as the footer too. A body with an https Markdown
    link goes as plain text and HTML (`bodyParts` in `google/gmail.ts`), the
    rest escaped. A Gmail failure leaves it open
    and shows Gmail's words; Gmail signed out puts the office's reconnect
@@ -484,7 +501,8 @@ pieces under 3,900 bytes a line, so no value is on a command line.
    is a failed reply, its error starts the details (`failedReply` in
    `src/lib/bug-report.ts`), and the owner can edit it. The form says it
    posts publicly on GitHub and needs a GitHub account. Open draft on
-   GitHub opens the issue form at `New-Altitude/Oddboro` (`BUG_REPO`) in the
+   GitHub opens the issue form at this fork's repository (`BUG_REPO`, the
+   ledger's `PRODUCT_REPO`) in the
    browser, with details too long for a link left to copy (`browserDraft`);
    nothing is filed until the owner submits it there. When `gh` is on the
    path, Post with GitHub CLI files it with the Mac's signed-in `gh`
@@ -579,7 +597,8 @@ pieces under 3,900 bytes a line, so no value is on a command line.
    (`google/http.ts`), and only with it does a Calendar call that emails
    anyone go with `sendUpdates=all`; without it the tool refuses any call
    that emails someone and sends `sendUpdates=none`. A new event's
-   description ends with "Added by Oddboro" and a link (`withEventFooter`),
+   description ends with "Added by", the office's name and this fork's page
+   (`EVENT_FOOTER`, `withEventFooter`; Oddboro's own line counts as it too),
    added where the text is first written: as the gateway holds it, or as a
    run's call goes. The owner's click never adds it, so a line they removed
    stays removed.
@@ -1697,7 +1716,7 @@ a ready-made one), a bus drives up the street, and they walk from the bus stop
 to the owner's desk, where their card opens on the chat. Skip, under the caption
 while they come, sends the bus off and puts them at the desk at once
 (`StaffActor.arrive`). Until the office has
-moved in, the page keeps the floor it raised (`landing`) rather than reloading on the move. "Good Morning, Neighbor" opens the music over it. The music is a player (`music.svelte.ts`, one per page) over the 25 tracks in `static/audio/`, named in `tracks.ts`: a random order that skips the last few played, loved tracks twice as often, passed ones never, repeat one, and the Mac's media keys. Later visits play only if the owner left it on. Every choice is per viewer in localStorage. The player also offers focus noise (`static/sounds/focus-noise.m4a`, a 32 second pink noise loop whose end crossfades into its start): the player's icon is a button with a caret that opens a menu, Soundtrack or Focus noise, and the icon becomes three waves while the noise is on. The song stays loaded and paused meanwhile, so switching back resumes it where it stopped. The noise plays through Web Audio (a looping buffer and a gain node for the volume), since an `<audio loop>` leaves about 50 ms of silence at each restart; its audio context is made at the first play and suspended whenever the noise stops. The tracks are AAC with every tag stripped but the title, since Safari won't play Opus, and LICENSE-ASSETS keeps the folder out of the Apache license. The bottom of the start panel (`FloorControls.svelte`), there during the first run and after, holds the player on the start side (the icon and its menu, the track's name, then love, back, play, next, repeat, pass, then the seek bar with the time, and a speaker that opens a vertical volume slider with a mute). A hairline separates it from the end side, where the light and, under it, the zoom stack at the same width. The light: Auto follows the office clock, the sun and the moon hold the floor at day or night for that viewer. Then the zoom: Fit shows the whole office in the room the panels leave (and stops following an Odd), and minus and plus step a crisp level out or in (`Floor.zoomBy`), gliding. A plan that fails twice raises the sample instead.
+moved in, the page keeps the floor it raised (`landing`) rather than reloading on the move. "Good Morning, Neighbor" opens the music over it. The music is a player (`music.svelte.ts`, one per page) over the `.m4a` and `.mp3` files in `static/audio/`, which `audioFiles` in `vite.config.ts` lists when the office builds or its dev server starts (`__AUDIO_FILES__`), with Oddboro's own 25 keeping their titles from `tracks.ts` and any other file named after itself: a random order that skips the last few played, loved tracks twice as often, passed ones never, repeat one, and the Mac's media keys. Later visits play only if the owner left it on. Every choice is per viewer in localStorage. The player also offers focus noise (`static/sounds/focus-noise.m4a`, a 32 second pink noise loop whose end crossfades into its start): the player's icon is a button with a caret that opens a menu, Soundtrack or Focus noise, and the icon becomes three waves while the noise is on. The song stays loaded and paused meanwhile, so switching back resumes it where it stopped. The noise plays through Web Audio (a looping buffer and a gain node for the volume), since an `<audio loop>` leaves about 50 ms of silence at each restart; its audio context is made at the first play and suspended whenever the noise stops. The tracks are AAC with every tag stripped but the title, since Safari won't play Opus, and LICENSE-ASSETS keeps the folder out of the Apache license, so a fork may ship without them: with no file there the player shows "No music yet" and how to add music in place of the song controls, asks for no song file, and focus noise plays as ever. The bottom of the start panel (`FloorControls.svelte`), there during the first run and after, holds the player on the start side (the icon and its menu, the track's name, then love, back, play, next, repeat, pass, then the seek bar with the time, and a speaker that opens a vertical volume slider with a mute). A hairline separates it from the end side, where the light and, under it, the zoom stack at the same width. The light: Auto follows the office clock, the sun and the moon hold the floor at day or night for that viewer. Then the zoom: Fit shows the whole office in the room the panels leave (and stops following an Odd), and minus and plus step a crisp level out or in (`Floor.zoomBy`), gliding. A plan that fails twice raises the sample instead.
 
 ## The office's address
 
@@ -1942,7 +1961,8 @@ the owner turns it on in Setup. The decision is in `docs/decisions/`
    `{ type: 'weather' }` on the live line, and every page asks again.
 4. The forecast (`src/lib/server/weather.ts`) is MET Norway's
    `locationforecast/2.0/compact`, asked by the server alone, with
-   `Oddboro/<version> https://oddboro.com` as the User-Agent and gzip. One
+   the office's name, version and this fork's page as the User-Agent
+   (`USER_AGENT` in `postal-codes.ts`) and gzip. One
    cache serves every window: it asks only when a page asks after the last
    answer's Expires (read against MET Norway's Date), sends
    `If-Modified-Since` with the last `Last-Modified`, and shares one request

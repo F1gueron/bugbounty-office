@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Turns a country and a postal code into a place and rounded coordinates, on
 // this computer. Only the country leaves: the office downloads that country's
 // GeoNames file (CC BY 4.0), reads it in memory, and keeps nothing of it but
@@ -6,6 +7,7 @@
 // or its longest listed start. Some list only coarse areas (IE, MT, CL, CN,
 // AR, BR), so there a code matches the listed one that shares the most of its
 // start. Anything else not listed gets the closest code as a suggestion.
+import { PRODUCT_NAME, PRODUCT_SITE } from '@oddboro/ledger/product';
 import type { PlaceMatch } from '../weather.ts';
 import { readZipEntry } from './zip.ts';
 
@@ -22,7 +24,7 @@ export type PostalRow = {
 export type PostalLookup = { match: PlaceMatch } | { missing: string; suggestion?: PlaceMatch };
 
 /** Who is asking, as MET Norway's and GeoNames' terms want: the app, its version and where to reach it. */
-export const USER_AGENT = `Oddboro/${process.env.ODDBORO_VERSION || 'development'} https://oddboro.com`;
+export const USER_AGENT = `${PRODUCT_NAME.replaceAll(' ', '')}/${process.env.ODDBORO_VERSION || 'development'} ${PRODUCT_SITE}`;
 /** The biggest country file is under 2 MB. Anything far past that is not one. */
 const MOST_BYTES = 20_000_000;
 

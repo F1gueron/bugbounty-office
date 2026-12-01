@@ -1,10 +1,13 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import { onMount, tick, untrack } from 'svelte';
   import { invalidateAll } from '$app/navigation';
   import type { Desk, GoalThread } from '@oddboro/ledger';
   import { TILE, type World } from '@oddboro/world';
   import type { Floor } from '#lib/floor/engine.ts';
   import type { StaffActor, Pop } from '#lib/floor/staff.ts';
+  import type { TargetFigures } from '#lib/floor/targets.ts';
   import type { Beat } from '#lib/floor/reveal.ts';
   import type { Stage } from '#lib/ui/onboarding/Onboarding.svelte';
   import WeatherPill from '#lib/ui/WeatherPill.svelte';
@@ -41,14 +44,17 @@
     close,
     deskRequest,
     folds,
+    heard,
     loadFolds,
     open,
     openHire,
     openLessons,
     openReport,
     openSection,
+    openTarget,
     showTab,
     wins,
+    type Hunting,
     type Tab,
     type Win
   } from '#lib/ui/windows.svelte.ts';
@@ -102,7 +108,33 @@
   let F: typeof import('#lib/floor/index.ts') | undefined;
   let atlasCatalog: Record<string, unknown> = {};
   let actors: StaffActor[] = [];
+  /**
+   * The bug-bounty programs on the floor: a figure each, asleep in the
+   * dormitory until a hunt on it runs (floor/targets.ts). Never in `actors`,
+   * which holds Odds only: the sync would take a figure off the floor, and
+   * every reader of `actors` would take it for an Odd.
+   */
+  let figures: TargetFigures | undefined;
+  /**
+   * Who is hacking now. The page asks for the floor's figures and the Targets
+   * tab alike, so a card never offers Hack while its figure is up, and each
+   * answer costs one run of the detector, which lists every process here.
+   */
+  let hunting = $state.raw<Hunting>({ live: {}, known: false });
   let tags = $state<Tag[]>([]);
+  /**
+   * The Odd under the pointer, from its sprite on the floor or its own tag.
+   * The floor is a canvas, so CSS :hover never saw the Odd itself.
+   */
+  let hoveredId = $state<string | undefined>();
+  let unhover: ReturnType<typeof setTimeout> | undefined;
+  /** The target figure under the pointer. Its tag is display only: the figure takes the tap. */
+  let hoveredTarget: string | undefined;
+  let targetTag = $state<
+    { handle: string; words: string; live: boolean; x: number; y: number } | undefined
+  >();
+  /** True for the rest of a pointerup whose tap landed on a figure or an Odd. */
+  let spriteTapped = false;
   /** Where the floor put each Odd, kept only when one changes activity, so a frame alone changes no Odd's state. */
   let placed = $state<Record<string, Activity>>({});
   let placedKey = '';
@@ -227,6 +259,7 @@
   let tabSeen = $state<Record<Tab, boolean>>({
     odds: false,
     office: false,
+    targets: false,
     projects: false,
     setup: false
   });
@@ -383,14 +416,14 @@
   });
 
   // Idle staff wander between these, mostly working, with real breaks.
+  // The bug-bounty office: an Odd that is not working does NOT wander off to the kitchen,
+  // the gym or the break room. It goes to sleep in the DORMITORY and stays put.
+  // `rest` is the only idle activity, and the dormitory's couches are the only
+  // spots in the building that offer it, so free Odds all end up in the same room.
+  // pickActivity filters out the current activity, so once an Odd is resting the
+  // option list is empty and it keeps its spot instead of getting up again.
   const IDLE_WEIGHTS: Partial<Record<Activity, number>> = {
-    work: 6,
-    read: 2,
-    intake: 1,
-    play: 2,
-    rest: 1,
-    eat: 1,
-    exercise: 1
+    rest: 1
   };
 
   /** How long a free staffer stays at each thing once it gets there, in seconds: [least, most]. */
@@ -399,7 +432,8 @@
     read: [40, 120],
     intake: [40, 90],
     play: [30, 90],
-    rest: [40, 120],
+    // Asleep in the dormitory: hours, so a sleeping Odd stays where it is put.
+    rest: [3600, 7200],
     eat: [30, 75],
     exercise: [45, 120]
   };
@@ -427,9 +461,13 @@
     return options[0][0];
   }
 
-  /** What a staffer running a job does in its room: work, sort mail, or read. */
+  /**
+   * What a staffer running a job does in its room: work, sort mail, or read. A
+   * room with none of those (the break room, the kitchen) uses what it has, so
+   * the job still happens inside the room.
+   */
   function jobActivity(p: StaffProfile): Activity {
-    for (const a of ['work', 'intake', 'read'] as Activity[])
+    for (const a of ['work', 'intake', 'read', 'eat', 'play', 'exercise'] as Activity[])
       if (office.world.spots.some((s) => s.activity === a && s.room.startsWith(`${p.room}#`)))
         return a;
     return 'work';
@@ -444,7 +482,8 @@
     Object.fromEntries(staff.map((p) => [p.id, floorMode(oddsNow[p.id], jobActivity(p))]))
   );
 
-  const taken = (except?: StaffActor) => {
+  /** Spots the Odds hold, all but `except`'s, and desks whose screen the owner switched off. */
+  const oddsHold = (except?: StaffActor) => {
     const off = new Set(switchedOff);
     return new Set([
       ...(actors
@@ -455,6 +494,146 @@
       ...office.world.spots.filter((s) => s.activity === 'work' && off.has(s.obj)).map((s) => s.id)
     ]);
   };
+  /** Spots an Odd may not take: those above, and every target's bed and the place its hunt took. */
+  const taken = (except?: StaffActor) =>
+    new Set([...oddsHold(except), ...(figures?.reserved() ?? [])]);
+
+  /**
+   * Point at an Odd, or away from it (undefined). Letting go waits a moment:
+   * the tag sits 6 px above the head, and the pointer crosses that gap on its
+   * way to click the tag.
+   */
+  function hoverOdd(id: string | undefined) {
+    clearTimeout(unhover);
+    if (id) hoveredId = id;
+    else unhover = setTimeout(() => (hoveredId = undefined), 200);
+  }
+
+  /**
+   * A tap on a figure or an Odd belongs to them: the lamp or screen drawn
+   * behind them stays as it is. The floor's own tap handler runs later in the
+   * same pointerup (Pixi hears it first, on the way down), so this holds until
+   * that event is over.
+   */
+  function spriteTap() {
+    spriteTapped = true;
+    setTimeout(() => (spriteTapped = false));
+  }
+
+  /** The hovered figure's tag over its head, or none. Every draw calls it, so it follows a walk. */
+  function placeTargetTag() {
+    const handle = hoveredTarget;
+    const at = handle ? figures?.tagOf(handle) : undefined;
+    if (!handle || !at || !floor) {
+      if (targetTag) targetTag = undefined;
+      return;
+    }
+    const { x, y } = floor.toScreen(at.x, at.y);
+    const words = at.room ? `hacking · ${at.room}` : 'asleep';
+    const t = targetTag;
+    if (t && t.handle === handle && t.words === words && t.x === x && t.y === y) return;
+    targetTag = { handle, words, live: !!at.room, x, y };
+  }
+
+  /**
+   * Put the targets on the floor, once: each in its bed, getting up while a
+   * hunt on it runs. A bed an Odd already sleeps in is skipped, so no Odd is
+   * ever moved off one.
+   */
+  async function startFigures() {
+    if (figures || !floor || !F) return;
+    const mine = new F.TargetFigures(floor, {
+      occupied: () => oddsHold(),
+      // Each Odd of the room not holding a spot there now gets one to come back to.
+      spare: (base) =>
+        staff.filter(
+          (p) =>
+            p.room === base &&
+            !actors.find((a) => a.profile.id === p.id)?.spotId?.startsWith(`${base}#`)
+        ).length,
+      onhover: (handle) => {
+        hoveredTarget = handle;
+        placeTargetTag();
+      },
+      onopen: (handle) => {
+        spriteTap();
+        openTarget(handle);
+      }
+    });
+    figures = mine;
+    // An answer heard before the figures existed waits in them until they lie down.
+    if (hunting.known) mine.follow(hunting.live);
+    const { handles, rooms } = await targetList();
+    // The page went away while the targets were read.
+    if (figures !== mine) return;
+    mine.seat(handles, rooms);
+  }
+
+  /**
+   * The program handles in the targets file, for the figures, and the office's
+   * room map, which they walk by. No handles when it cannot be read.
+   */
+  async function targetList(): Promise<{
+    handles: string[];
+    rooms?: Record<string, unknown>;
+  }> {
+    try {
+      const doc = await call<{ targets?: unknown; error?: string; rooms?: unknown }>(
+        '/api/targets'
+      );
+      // No file yet is a normal start: the Targets tab says what writes it.
+      if (doc.error) console.warn(`bugbounty-office: no target figures on the floor: ${doc.error}`);
+      const handles = (
+        Array.isArray(doc.targets) ? (doc.targets as { handle?: unknown }[]) : []
+      ).flatMap((t) => (typeof t?.handle === 'string' && t.handle ? [t.handle] : []));
+      const rooms =
+        doc.rooms && typeof doc.rooms === 'object' && !Array.isArray(doc.rooms)
+          ? (doc.rooms as Record<string, unknown>)
+          : undefined;
+      return { handles, rooms };
+    } catch (e) {
+      console.warn('bugbounty-office: the floor could not read /api/targets', e);
+      return { handles: [] };
+    }
+  }
+
+  /** How often the page asks who is hacking. A hunt runs for many minutes, so this is plenty. */
+  const HUNTS_MS = 10_000;
+
+  /**
+   * Ask who is hacking, every `HUNTS_MS` while the page is in view and at once
+   * when it comes back. A read that fails keeps the last answer and says so:
+   * not being able to tell is not nobody hacking, so no figure goes to bed for
+   * it and the Targets tab holds its Hack buttons. Returns the stop.
+   */
+  function followHunts(): () => void {
+    let asking = false;
+    let stopped = false;
+    const ask = async () => {
+      // A slow answer never overlaps the next, so two answers never fight over the figures.
+      if (asking || document.hidden) return;
+      asking = true;
+      let next: Hunting;
+      try {
+        next = heard(await call<unknown>('/api/targets/live'), hunting);
+      } catch {
+        next = { live: hunting.live, known: false, why: 'The office did not say who is hacking.' };
+      }
+      asking = false;
+      if (stopped) return;
+      hunting = next;
+      if (next.known) figures?.follow(next.live);
+    };
+    const seen = () => void ask();
+    void ask();
+    const timer = setInterval(seen, HUNTS_MS);
+    document.addEventListener('visibilitychange', seen);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', seen);
+    };
+  }
 
   // What the owner switched off shows on the floor. Anyone working at a screen
   // that just went dark gets up for another desk, or something else to do.
@@ -517,8 +696,14 @@
       arrived.add(p.id);
       const a = new F!.StaffActor(floor, p, start);
       a.wear(wearing[p.id]);
-      a.sprite.on('pointertap', () => select(p.id));
-      if (opened) a.assign('work', w.spots, taken(a));
+      // Pointing at the Odd shows its tag. A tap opens it; a drag that starts on it moves the floor.
+      a.sprite.on('pointerover', () => hoverOdd(p.id));
+      a.sprite.on('pointerout', () => hoverOdd(undefined));
+      F!.whenTapped(a.sprite, () => {
+        spriteTap();
+        select(p.id);
+      });
+      if (opened) a.assign(floorModes[p.id] ?? 'rest', w.spots, taken(a));
       else {
         // The office is opening: everyone is already somewhere, each in a
         // different spot, instead of all walking in from the lobby at once.
@@ -526,7 +711,7 @@
         forced[p.id] = want;
         const free = new Set(w.spots.map((s) => s.activity));
         if (!a.assign(want ?? pickActivity(free, 'home'), w.spots, taken(a)))
-          a.assign('work', w.spots, taken(a));
+          a.assign('rest', w.spots, taken(a));
         a.arrive();
       }
       actors.push(a);
@@ -824,12 +1009,16 @@
         // Name tags and room signs move only when the floor draws.
         floor.onRender = () => {
           const holding = actors.filter((a) => a.spotId);
-          const key = holding.map((a) => `${a.spotId}=${a.profile.id}`).join('|');
+          // The targets' beds and hunts count too, so the Send tab shows a place they fill as taken.
+          const key =
+            holding.map((a) => `${a.spotId}=${a.profile.id}`).join('|') +
+            `#${figures?.version ?? 0}`;
           if (key !== heldKey) {
             heldKey = key;
-            held = Object.fromEntries(
-              holding.map((a) => [a.spotId!, { id: a.profile.id, name: a.profile.name }])
-            );
+            held = Object.fromEntries([
+              ...(figures?.holding() ?? []).map((h) => [h.spot, { id: h.id, name: h.name }]),
+              ...holding.map((a) => [a.spotId!, { id: a.profile.id, name: a.profile.name }])
+            ]);
           }
           tags = actors
             .filter((a) => a.sprite.visible)
@@ -849,6 +1038,7 @@
             placedKey = at;
             placed = Object.fromEntries(tags.map((t) => [t.id, t.activity]));
           }
+          placeTargetTag();
           // A sign scales with the floor, so it sits on the same spot of the wall at
           // the same size against the room at every zoom, and never runs past the room.
           const scale = floor!.scale / SIGN_ZOOM;
@@ -864,8 +1054,12 @@
           letGo = true;
           watching = undefined;
         };
-        floor.onTap = flip;
-        floor.onShelf = () => openLessons('all');
+        floor.onTap = (obj) => {
+          if (!spriteTapped) flip(obj);
+        };
+        floor.onShelf = () => {
+          if (!spriteTapped) openLessons('all');
+        };
 
         // Each free staffer's own clock: it starts when the staffer gets
         // somewhere, so nobody gets up at the same moment as everyone else.
@@ -876,6 +1070,8 @@
           const w = office.world;
           const available = new Set(w.spots.map((s) => s.activity));
           for (const a of actors) a.update(dt);
+          // Only the target figures walking or at a hunt take a step: sleepers cost nothing.
+          figures?.tick(dt);
           // Real state first: an open ask or task puts a staffer outside
           // the owner's door, and a running job puts it to work in its room.
           // A staffer visiting a colleague finishes the trip first.
@@ -885,7 +1081,8 @@
             const want = floorModes[id];
             if (want !== forced[id]) {
               forced[id] = want;
-              a.assign(want ?? 'work', w.spots, taken(a));
+              // Free means asleep in the dormitory, straight away (upstream sat it at a desk first).
+              a.assign(want ?? 'rest', w.spots, taken(a));
             }
           }
           const now = performance.now();
@@ -913,7 +1110,10 @@
             const seen = watching();
             if (seen) floor.focus(seen[0], seen[1]);
           } else if (lead && lead.visible) floor.focus(lead.x, lead.y - TILE);
-          floor.updateDoors(actors.filter((a) => a.visible).flatMap((a) => a.steps));
+          floor.updateDoors([
+            ...actors.filter((a) => a.visible).flatMap((a) => a.steps),
+            ...(figures?.steps() ?? [])
+          ]);
         });
         ready = true;
         floorReady = true;
@@ -932,8 +1132,12 @@
     return () => {
       disposed = true;
       clearInterval(timer);
+      clearTimeout(unhover);
       document.removeEventListener('visibilitychange', catchUp);
       events.close();
+      // Before the floor, whose stage holds every figure's sprite.
+      figures?.destroy();
+      figures = undefined;
       for (const a of actors) a.destroy();
       floor?.destroy();
     };
@@ -1087,7 +1291,7 @@
     manual = Object.fromEntries(Object.entries(manual).filter(([k]) => k !== id));
     forced[id] = undefined;
     const actor = actors.find((a) => a.profile.id === id);
-    actor?.assign('work', office.world.spots, taken(actor));
+    actor?.assign(floorModes[id] ?? 'rest', office.world.spots, taken(actor));
   }
 
   /** A waiting staffer's tag opens its first item on the desk. */
@@ -1196,13 +1400,30 @@
     void firstRun;
     if (floorReady) void syncActors();
   });
+
+  // The targets come onto the floor once it stands and the first run is over:
+  // a new owner's lot has no dormitory to sleep them in.
+  $effect(() => {
+    if (floorReady && !firstRun)
+      untrack(() =>
+        startFigures().catch((e: unknown) =>
+          console.warn('bugbounty-office: the target figures could not come onto the floor', e)
+        )
+      );
+  });
+
+  // Who is hacking is asked from the end of the first run, floor or no floor,
+  // so the Targets tab can tell even when the floor failed to draw.
+  $effect(() => {
+    if (!firstRun) return untrack(followHunts);
+  });
 </script>
 
 <svelte:window onkeydown={onkey} bind:innerWidth />
 
 <svelte:head>
   <title
-    >{firstRun ? 'Welcome' : `${deskCount ? `(${deskCount}) ` : ''}${office.name}`} · Oddboro</title
+    >{firstRun ? 'Welcome' : `${deskCount ? `(${deskCount}) ` : ''}${office.name}`} · {PRODUCT_NAME}</title
   >
 </svelte:head>
 
@@ -1259,11 +1480,14 @@
       {@const isWaiting = railRing(oddsNow[t.id])}
       {@const words = tagWords(oddsNow[t.id], t.heading)}
       <button
-        class="tag pointer-events-auto absolute flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] whitespace-nowrap"
+        class="tag absolute flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] whitespace-nowrap"
         class:active={selected === t.id}
         class:waiting={isWaiting}
+        class:hovered={hoveredId === t.id}
         style="transform: translate(calc({t.x}px - 50%), calc({t.y}px - 100% - 6px))"
         onclick={() => tagClick(t.id)}
+        onpointerenter={() => hoverOdd(t.id)}
+        onpointerleave={() => hoverOdd(undefined)}
       >
         <span class="font-medium text-ink">{t.name}</span>
         <span class="max-w-64 truncate {isWaiting ? 'text-ember' : 'text-muted'}" title={words}
@@ -1271,6 +1495,16 @@
         >
       </button>
     {/each}
+    {#if targetTag}
+      <!-- A target figure's tag: display only, so the figure under it takes the tap. -->
+      <div
+        class="tag figure absolute flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] whitespace-nowrap"
+        style="transform: translate(calc({targetTag.x}px - 50%), calc({targetTag.y}px - 100% - 6px))"
+      >
+        <span class="font-medium text-ink">{targetTag.handle}</span>
+        <span class={targetTag.live ? 'text-sea' : 'text-muted'}>· {targetTag.words}</span>
+      </div>
+    {/if}
   </div>
 
   {#snippet plate(open: boolean)}
@@ -1281,7 +1515,7 @@
         : ''}"
     >
       <div class="min-w-0 flex-1">
-        <div class="text-[10px] tracking-[0.22em] text-sea uppercase">Oddboro</div>
+        <div class="text-[10px] tracking-[0.22em] text-sea uppercase">{PRODUCT_NAME}</div>
         <!-- A long name clips with an ellipsis. The clock keeps its place. -->
         <div class="flex items-baseline gap-2">
           <span
@@ -1340,6 +1574,7 @@
       <div class="flex flex-1 text-sm" role="tablist" aria-label="The pane">
         {@render tabButton('odds', 'Odds')}
         {@render tabButton('office', 'Office')}
+        {@render tabButton('targets', 'Targets')}
         {#if advanced.on}{@render tabButton('projects', 'Projects')}{/if}
         {@render tabButton('setup', 'Setup')}
       </div>
@@ -1652,6 +1887,14 @@
               {/await}
             </div>
           {/if}
+          <!-- The Targets tab: every program in the workspace, and what each needs next. -->
+          {#if tabSeen.targets}
+            <div class="h-full min-h-0" class:hidden={tabInFront !== 'targets'} role="tabpanel">
+              {#await import('#lib/ui/Targets.svelte') then { default: Targets }}
+                <Targets ask={folds.target} {hunting} />
+              {/await}
+            </div>
+          {/if}
           <!-- The Setup tab: your name, your office, and what this computer has. -->
           {#if tabSeen.setup}
             <div class="h-full min-h-0" class:hidden={tabInFront !== 'setup'} role="tabpanel">
@@ -1780,6 +2023,29 @@
     background: rgb(11 13 23 / 0.72);
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
     backdrop-filter: blur(6px);
+    /* The bug-bounty office: the tags stay hidden until the pointer is on the Odd, so
+       the floor reads as rooms and furniture instead of a wall of labels. A
+       hidden tag lets the pointer through to the floor, so it never blocks a
+       drag or a zoom there. */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+  }
+  /* The tag shows while the pointer is on the Odd's sprite or on the tag
+     (`hoveredId`, from the floor). The one picked and the ones that need the owner
+     never hide, and a target figure's tag shows only while it is pointed at. */
+  .tag.hovered,
+  .tag:focus-visible,
+  .tag.active,
+  .tag.waiting,
+  .tag.figure {
+    opacity: 1;
+  }
+  /* Only an Odd's tag that shows takes the pointer. A target's is display only. */
+  .tag.hovered,
+  .tag.active,
+  .tag.waiting {
+    pointer-events: auto;
   }
   .tag.active {
     box-shadow:

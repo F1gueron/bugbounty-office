@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // Staff on the floor. Each one walks to a spot that matches what it is doing
 // and plays the pose for it. Where a staffer stands is its status.
 import { Graphics, Sprite, type Texture } from 'pixi.js';
@@ -15,7 +16,8 @@ import { posesFor } from '../staff/places.ts';
 
 const SPEED = 46; // pixels per second, about three tiles
 /** Activities a staffer does in its own room when it can. */
-const WORK: Activity[] = ['work', 'intake', 'read'];
+/** Places anyone may go whatever their room: the owner's door and the way out. */
+const FREE_ROAM: Activity[] = ['talk', 'wait', 'home'];
 /** How long a visit to a colleague lasts once there, in seconds. */
 const VISIT_STAY = 2;
 /** Visits that wait behind the one under way: a manager hands on several pieces in one run. */
@@ -26,6 +28,14 @@ const VISIT_QUEUE = 3;
  * colleague who keeps moving is never chased round the floor.
  */
 const REAIMS = 3;
+/**
+ * How many free spots a staffer walks a path to when it picks one: the nearest
+ * by straight distance. In a dormitory of several wings, a path to each free
+ * bed took 32 ms for one choice, and seconds for a dormitory of Odds sent to
+ * bed one after another; the nearest 8 took 1.5 ms and a tenth of that time,
+ * with no walk more than 5 steps longer.
+ */
+const NEAREST = 8;
 /** The icon's sprite in the atlas: `fx-pop/<icon>` is each one's animation. */
 const POP = 'fx-pop';
 /** Pixels between the top of the head and the bottom of an icon over it. */
@@ -161,14 +171,37 @@ export class StaffActor {
     this.shadow.visible = true;
     this.floor.invalidate();
     let options = spots.filter((s) => s.activity === activity && !taken.has(s.id));
-    // Work happens in the staffer's own room when that room has a spot for it.
     const home = this.profile.room;
     const inRoom = (s: PlacedSpot) => s.room.startsWith(`${home}#`);
-    if (WORK.includes(activity) && options.some(inRoom)) options = options.filter(inRoom);
+    const inDorm = (s: PlacedSpot) => s.room.startsWith('dormitory#');
+    // The bug-bounty office: nobody wanders. Upstream let a staffer borrow a desk in ANY
+    // room once its own had none free, and let a resting one take any couch in the
+    // building, which put characters in rooms that were not theirs. Here
+    // resting happens only in the DORMITORY, and a job only in the staffer's own
+    // room; with no free place there it goes to sleep in the dormitory instead of
+    // standing at the door or sitting in someone else's room. The owner's door
+    // (talk, wait) and the way out (home) stay open to everyone.
+    if (activity === 'rest') options = options.filter(inDorm);
+    else if (!FREE_ROAM.includes(activity)) {
+      options = options.filter(inRoom);
+      if (!options.length) {
+        options = spots.filter((s) => s.activity === 'rest' && !taken.has(s.id) && inDorm(s));
+        if (options.length) this.activity = 'rest';
+      }
+    }
     if (!options.length) return false;
     const w = this.floor.world;
+    // Each path search is the cost, so past NEAREST options only the nearest
+    // are searched, and a farther one only while none of those can be reached.
+    // NEAREST or fewer keep their order and are all searched, as before.
+    if (options.length > NEAREST) {
+      const [x, y] = this.tile;
+      const far = (s: PlacedSpot) => Math.abs(s.tile[0] - x) + Math.abs(s.tile[1] - y);
+      options.sort((a, b) => far(a) - far(b));
+    }
     let best: { spot: PlacedSpot; path: [number, number][] } | undefined;
-    for (const spot of options) {
+    for (const [i, spot] of options.entries()) {
+      if (i >= NEAREST && best) break;
       const path = findPath(w.walkable, w.width, this.tile, spot.tile, this.rules(spot));
       if (path && (!best || path.length < best.path.length)) best = { spot, path };
     }

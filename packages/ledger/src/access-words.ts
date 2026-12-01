@@ -1,15 +1,17 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The words for access, in one place: the owner's permission levels, and how
 // the owner and an Odd read a level, a grant and a folder, and the names of
 // the tab where the owner sets an Odd's access, of its sections that hold the
 // level and the switches, and of the switches. The page imports this, so it
-// imports nothing.
+// imports only the product's name, which imports nothing.
+
+import { PRODUCT_NAME } from './product.ts';
 
 /**
  * What the owner agrees to when they turn on Advanced mode in Setup. The
  * ledger keeps these words with their yes (`setAdvancedMode`).
  */
-export const ADVANCED_CONSENT =
-  'Advanced mode lets the office open Claude Code and Codex in your own projects. Work sent there runs with your permissions on this computer, outside Oddboro’s limits, and can change files, run commands or reach the internet as your coding tool allows.';
+export const ADVANCED_CONSENT = `Advanced mode lets the office open Claude Code and Codex in your own projects. Work sent there runs with your permissions on this computer, outside ${PRODUCT_NAME}’s limits, and can change files, run commands or reach the internet as your coding tool allows.`;
 
 /** The owner's permission levels, lowest first. */
 export const LEVELS = ['read', 'draft', 'act'] as const;

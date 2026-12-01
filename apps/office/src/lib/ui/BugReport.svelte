@@ -1,4 +1,6 @@
+<!-- Modified for bugbounty-office: see MODIFICATIONS.md. -->
 <script lang="ts">
+  import { PRODUCT_NAME } from '@oddboro/ledger/product';
   import { onMount } from 'svelte';
   import {
     BODY_LIMIT,
@@ -78,7 +80,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions: the dialog owns its keyboard events. -->
 <dialog
   bind:this={dialog}
-  aria-label="Report an Oddboro bug"
+  aria-label="Report a {PRODUCT_NAME} bug"
   class="m-auto max-h-[90dvh] w-[min(30rem,92vw)] overflow-y-auto rounded-2xl border border-hairline bg-panel-solid p-5 text-ink shadow-xl backdrop:bg-night/70"
   onkeydown={(e) => e.stopPropagation()}
   oncancel={(e) => {
@@ -99,7 +101,7 @@
       >Done</button
     >
   {:else}
-    <h2 class="font-pixel text-xl">Report an Oddboro bug</h2>
+    <h2 class="font-pixel text-xl">Report a {PRODUCT_NAME} bug</h2>
     <p class="mt-1 text-sm text-muted">
       Anyone can read issues in {BUG_REPO} on GitHub. Review the title and details before sharing.
     </p>

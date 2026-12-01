@@ -25,6 +25,34 @@
       "at": [10, 2]
     },
     {
+      "sprite": "break-beanbag",
+      "at": [5, 5]
+    },
+    {
+      "sprite": "break-beanbag",
+      "at": [6, 5],
+      "variant": "teal"
+    },
+    {
+      "sprite": "break-beanbag",
+      "at": [4, 6],
+      "variant": "rust"
+    },
+    {
+      "sprite": "break-beanbag",
+      "at": [7, 6],
+      "variant": "sage"
+    },
+    {
+      "sprite": "break-beanbag",
+      "at": [3, 6],
+      "variant": "teal"
+    },
+    {
+      "sprite": "break-beanbag",
+      "at": [8, 6]
+    },
+    {
       "sprite": "break-arcade",
       "at": [1, 3]
     },
@@ -61,15 +89,6 @@
     {
       "sprite": "rug",
       "at": [4, 5],
-      "variant": "teal"
-    },
-    {
-      "sprite": "break-beanbag",
-      "at": [5, 5]
-    },
-    {
-      "sprite": "break-beanbag",
-      "at": [6, 6],
       "variant": "teal"
     },
     {

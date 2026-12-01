@@ -1,3 +1,4 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 // The owner's backup of their office: one file they keep, and a restore from
 // it. The file is a gzipped tar (tar.ts) that opens anywhere: first a small
 // manifest, then the office's own database as PGlite copied it, then the
@@ -44,6 +45,7 @@ import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { OFFICE_MODEL_VAR } from './agents.ts';
 import { copyAside, stampNow } from './backup.ts';
 import { ENV_FILE, readEnv, writeEnv } from './env.ts';
+import { PRODUCT_NAME } from './product.ts';
 import { home } from './home.ts';
 import { END, header, padding, TarProblem, TarReader } from './tar.ts';
 
@@ -112,15 +114,16 @@ export type Manifest = {
 
 /** Why a file could not be restored, in the one sentence the owner sees. */
 export class BackupRefused extends Error {}
-const NOT_A_BACKUP = 'This file is not an Oddboro backup.';
+const NOT_A_BACKUP = `This file is not a ${PRODUCT_NAME} backup.`;
 const DAMAGED = 'This backup is damaged, so nothing was restored.';
-const NEWER = 'This backup was made by a newer version of Oddboro. Update Oddboro first.';
-const TOO_BIG = 'This backup is larger than Oddboro restores.';
+const NEWER = `This backup was made by a newer version of ${PRODUCT_NAME}. Update ${PRODUCT_NAME} first.`;
+const TOO_BIG = `This backup is larger than ${PRODUCT_NAME} restores.`;
 
 const currentVersion = () => process.env.ODDBORO_VERSION || 'development';
 
-/** The file name a backup made now gets, such as `Oddboro backup 2026-11-14.oddboro`. */
-export const backupName = (day: string): string => `Oddboro backup ${day}${BACKUP_EXTENSION}`;
+/** The file name a backup made now gets, such as `Bug Bounty Office backup 2026-11-14.oddboro`. */
+export const backupName = (day: string): string =>
+  `${PRODUCT_NAME} backup ${day}${BACKUP_EXTENSION}`;
 
 // ---------------------------------------------------------------------------
 // Making one

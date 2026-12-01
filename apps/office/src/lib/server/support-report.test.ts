@@ -1,4 +1,6 @@
+// Modified for bugbounty-office: see MODIFICATIONS.md.
 import assert from 'node:assert/strict';
+import { PRODUCT_NAME } from '@oddboro/ledger/product';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,6 +25,8 @@ test('a support report prints known events from the recent log, including a fail
     ].join('\n')
   );
   const report = await supportReport(file, '0.0.11');
+  // Oddboro's desktop app runs this file on its own and names no product: Oddboro's.
+  assert.ok(report.startsWith('Oddboro support report\n'), report);
   assert.match(report, /Version: 0.0.11/);
   assert.match(report, /Earlier log entries omitted/);
   assert.match(report, /2026-11-15T12:34:56.123Z database in 18 ms/);
@@ -53,10 +57,11 @@ test('Setup downloads the shell log with online reports off on Mac, Linux and Wi
     const response = await onPlatform(platform, () => GET({} as Parameters<typeof GET>[0]));
     assert.equal(
       response.headers.get('content-disposition'),
-      'attachment; filename="oddboro-support.txt"'
+      'attachment; filename="bug-bounty-office-support.txt"'
     );
     assert.equal(response.headers.get('cache-control'), 'no-store');
     const text = await response.text();
+    assert.ok(text.startsWith(`${PRODUCT_NAME} support report\n`), text);
     assert.ok(text.includes('System: ' + platform));
     assert.ok(text.includes('tables in 123 ms'));
     assert.doesNotMatch(text, /private content/);
